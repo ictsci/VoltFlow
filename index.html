@@ -3,103 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoltFlow - ระบบพอร์ทัลผู้เช่า</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <title>พอร์ทัลผู้เช่า | VoltFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --vf-obsidian: #0F1F17;
-      --vf-pine: #1E3A2E;
-      --vf-moss: #3E5A3F;
-      --vf-sage: #6B7F67;
-      --vf-parchment: #C7CBB8;
-      --vf-olive-border: #3D4337;
+      --forest-deep: #0F1F17;
+      --forest-primary: #1E3A2E;
+      --forest-moss: #3E5A3F;
+      --sage-muted: #6B7F67;
+      --sage-light: #C7CBB8;
+      --olive-charcoal: #3D4337;
 
-      --bg-page: #F2F4EE;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #E5E8DD;
+      --bg-page: #F4F5F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EAECE4;
       --text-primary: #0F1F17;
       --text-secondary: #3D4337;
       --text-muted: #6B7F67;
       --border-color: #C7CBB8;
-      --accent-primary: #1E3A2E;
-      --accent-hover: #3E5A3F;
-      --badge-bg: #E5E8DD;
-      --shadow-sm: 0 2px 8px rgba(15, 31, 23, 0.08);
+      --accent-bg: #1E3A2E;
+      --accent-hover: #0F1F17;
+      --accent-text: #FFFFFF;
+      --badge-paid-bg: #E3EDE5;
+      --badge-paid-text: #1E3A2E;
+      --badge-unpaid-bg: #F3EFE2;
+      --badge-unpaid-text: #5C4918;
+      --badge-overdue-bg: #F5E2E2;
+      --badge-overdue-text: #7A1C1C;
+      --badge-pending-bg: #E4ECE9;
+      --badge-pending-text: #3E5A3F;
+      --shadow-sm: 0 2px 8px rgba(15, 31, 23, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 31, 23, 0.10);
     }
 
     [data-theme="dark"] {
       --bg-page: #0F1F17;
-      --bg-surface: #1E3A2E;
-      --bg-subtle: #162B22;
-      --text-primary: #C7CBB8;
-      --text-secondary: #A9B19A;
-      --text-muted: #6B7F67;
+      --bg-card: #1E3A2E;
+      --bg-subtle: #162C22;
+      --text-primary: #F2F4EE;
+      --text-secondary: #C7CBB8;
+      --text-muted: #98A894;
       --border-color: #3D4337;
-      --accent-primary: #3E5A3F;
+      --accent-bg: #3E5A3F;
       --accent-hover: #6B7F67;
-      --badge-bg: #0F1F17;
-      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --accent-text: #FFFFFF;
+      --badge-paid-bg: #274939;
+      --badge-paid-text: #C7CBB8;
+      --badge-unpaid-bg: #3D3824;
+      --badge-unpaid-text: #E6D6A8;
+      --badge-overdue-bg: #4A2323;
+      --badge-overdue-text: #F2B8B8;
+      --badge-pending-bg: #2A4638;
+      --badge-pending-text: #C7CBB8;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Sarabun", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
     }
 
     body {
       background-color: var(--bg-page);
       color: var(--text-primary);
       line-height: 1.6;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
     }
 
     /* Header & Banner Slider */
-    .hero-banner {
-      position: relative;
-      width: 100%;
-      height: 290px;
-      background-color: var(--vf-obsidian);
-      overflow: hidden;
-      border-bottom: 3px solid var(--vf-moss);
+    .topbar {
+      background-color: var(--forest-deep);
+      color: #FFFFFF;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--olive-charcoal);
     }
 
-    .slider-track {
-      display: flex;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.6s ease-in-out;
-    }
-
-    .slide-item {
-      min-width: 100%;
-      height: 100%;
-      background-size: cover;
-      background-position: center;
-      position: relative;
-    }
-
-    .slide-item::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(15, 31, 23, 0.55) 0%, rgba(15, 31, 23, 0.88) 100%);
-    }
-
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      max-width: 1200px;
+    .topbar-inner {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -107,205 +99,238 @@
       gap: 12px;
     }
 
-    .brand-tag {
-      background-color: var(--vf-pine);
-      color: var(--vf-parchment);
-      border: 1px solid var(--vf-sage);
-      padding: 4px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
     }
 
-    .controls-bar {
+    .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .hero-title-block h1 {
+    .theme-group {
+      display: inline-flex;
+      background: var(--forest-primary);
+      border: 1px solid var(--olive-charcoal);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .theme-btn {
+      background: transparent;
+      color: var(--sage-light);
+      border: none;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--forest-moss);
       color: #FFFFFF;
-      font-size: 2rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-bg);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-top {
+      background-color: var(--forest-primary);
+      border-color: var(--olive-charcoal);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-top:hover {
+      background-color: var(--forest-moss);
+    }
+
+    /* Hero Banner Carousel */
+    .hero-wrapper {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      background-color: var(--forest-primary);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .slides-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .slide-item {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(15, 31, 23, 0.88) 0%, rgba(15, 31, 23, 0.45) 60%, rgba(15, 31, 23, 0.25) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 28px 32px;
+      pointer-events: none;
+    }
+
+    .hero-overlay h1 {
+      color: #FFFFFF;
+      font-size: 1.75rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
       margin-bottom: 4px;
     }
 
-    .hero-title-block p {
-      color: var(--vf-parchment);
+    .hero-room-meta {
+      color: var(--sage-light);
       font-size: 0.95rem;
+      font-weight: 500;
     }
 
-    .slider-controls {
+    .slider-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 31, 23, 0.72);
+      color: #FFFFFF;
+      border: 1px solid rgba(199, 203, 184, 0.35);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
     }
 
+    .slider-arrow:hover {
+      background: var(--forest-moss);
+    }
+
+    .slider-prev { left: 14px; }
+    .slider-next { right: 14px; }
+
     .slider-dots {
+      position: absolute;
+      bottom: 14px;
+      right: 24px;
       display: flex;
       gap: 6px;
+      z-index: 3;
     }
 
     .slider-dot {
-      width: 24px;
-      height: 4px;
-      background: rgba(199, 203, 184, 0.35);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
       border: none;
       cursor: pointer;
     }
 
     .slider-dot.active {
-      background: var(--vf-parchment);
+      background: #FFFFFF;
+      width: 22px;
+      border-radius: 99px;
     }
 
-    .slider-arrows button {
-      background: rgba(30, 58, 46, 0.85);
-      color: var(--vf-parchment);
-      border: 1px solid var(--vf-sage);
-      padding: 4px 12px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-
-    /* Buttons & Inputs */
-    .btn {
-      padding: 8px 16px;
+    /* Login Card */
+    .login-box {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--bg-card);
       border: 1px solid var(--border-color);
-      background-color: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: var(--shadow-md);
     }
 
-    .btn:hover {
-      border-color: var(--vf-moss);
-    }
-
-    .btn-primary {
-      background-color: var(--vf-pine);
-      color: #FFFFFF;
-      border-color: var(--vf-moss);
-    }
-
-    .btn-primary:hover {
-      background-color: var(--vf-moss);
-    }
-
-    .btn-secondary {
-      background-color: var(--vf-olive-border);
-      color: var(--vf-parchment);
-      border-color: var(--vf-sage);
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.82rem;
-    }
-
-    select, input, textarea {
-      width: 100%;
-      padding: 9px 12px;
-      background-color: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      font-size: 0.95rem;
-    }
-
-    select:focus, input:focus, textarea:focus {
-      outline: 2px solid var(--vf-moss);
-      border-color: var(--vf-moss);
-    }
-
-    /* Container & Layout */
-    .container {
-      max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 20px 60px;
-    }
-
-    .card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      padding: 22px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .card-title {
-      font-size: 1.15rem;
+    .login-box h1 {
+      font-size: 1.45rem;
       font-weight: 700;
+      margin-bottom: 20px;
+      text-align: center;
       color: var(--text-primary);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 22px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-    }
-
-    /* Login Box */
-    .login-wrapper {
-      max-width: 440px;
-      margin: 40px auto;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text-secondary);
-    }
-
-    /* Navigation Tabs */
-    .nav-tabs {
+    /* Tabs */
+    .tabs-nav {
       display: flex;
-      gap: 6px;
-      margin-bottom: 20px;
-      border-bottom: 2px solid var(--border-color);
-      flex-wrap: wrap;
-    }
-
-    .nav-tab {
-      padding: 10px 18px;
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 12px;
       border: 1px solid var(--border-color);
-      border-bottom: none;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.92rem;
+      margin-bottom: 24px;
+      overflow-x: auto;
     }
 
-    .nav-tab.active {
-      background: var(--vf-pine);
+    .tab-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-bg);
       color: #FFFFFF;
-      border-color: var(--vf-pine);
     }
 
     .tab-panel {
@@ -316,438 +341,480 @@
       display: block;
     }
 
-    /* Invoice Details Table */
-    .invoice-table, .data-table {
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .hero-wrapper { height: 210px; }
+      .hero-overlay h1 { font-size: 1.35rem; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--forest-moss);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.92rem;
     }
 
-    .invoice-table th, .invoice-table td,
-    .data-table th, .data-table td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border-color);
+    th, td {
+      padding: 12px 14px;
       text-align: left;
+      border-bottom: 1px solid var(--border-color);
     }
 
-    .invoice-table th, .data-table th {
+    th {
       background-color: var(--bg-subtle);
-      color: var(--text-primary);
-      font-weight: 700;
+      font-weight: 600;
+      color: var(--text-secondary);
     }
 
-    .text-right {
-      text-align: right !important;
-    }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
 
-    .total-row td {
-      font-size: 1.1rem;
-      font-weight: 700;
-      background-color: var(--bg-subtle);
-      border-top: 2px solid var(--vf-moss);
-    }
-
-    /* Status Badges */
+    /* Badges */
     .badge {
       display: inline-block;
-      padding: 3px 10px;
-      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-paid { background: var(--badge-paid-bg); color: var(--badge-paid-text); }
+    .badge-unpaid { background: var(--badge-unpaid-bg); color: var(--badge-unpaid-text); }
+    .badge-overdue { background: var(--badge-overdue-bg); color: var(--badge-overdue-text); }
+    .badge-pending { background: var(--badge-pending-bg); color: var(--badge-pending-text); }
+
+    /* Total Box */
+    .total-summary {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .total-amount {
+      font-size: 1.55rem;
       font-weight: 700;
-      border: 1px solid var(--vf-olive-border);
-      background-color: var(--badge-bg);
       color: var(--text-primary);
-    }
-
-    .badge-paid {
-      background-color: var(--vf-moss);
-      color: #FFFFFF;
-      border-color: var(--vf-pine);
-    }
-
-    .badge-overdue, .badge-rejected {
-      background-color: #5C2626;
-      color: #FFFFFF;
-      border-color: #3D1616;
-    }
-
-    .badge-submitted {
-      background-color: var(--vf-pine);
-      color: var(--vf-parchment);
     }
 
     /* QR Box */
-    .qr-container {
+    .qr-box {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px;
-      background-color: #FFFFFF;
-      border: 1px solid var(--vf-olive-border);
+      background: #FFFFFF;
       color: #0F1F17;
-      margin: 12px 0;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 18px;
     }
 
-    .payload-box {
+    .qr-header-bar {
+      background: #1E3A2E;
+      color: #FFFFFF;
       width: 100%;
-      font-family: monospace;
-      font-size: 0.75rem;
-      background: var(--bg-subtle);
-      color: var(--text-primary);
+      text-align: center;
       padding: 8px;
-      word-break: break-all;
-      border: 1px solid var(--border-color);
-      margin-top: 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
     }
 
-    /* Chatbot Panel */
-    .chat-box {
-      height: 340px;
-      overflow-y: auto;
+    .alert-box {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
       border: 1px solid var(--border-color);
-      background-color: var(--bg-subtle);
-      padding: 14px;
-      margin-bottom: 12px;
+      background: var(--bg-subtle);
+    }
+
+    .alert-danger {
+      background: var(--badge-overdue-bg);
+      color: var(--badge-overdue-text);
+      border-color: var(--badge-overdue-text);
+    }
+
+    /* Chat Window */
+    .chat-container {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      height: 440px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-page);
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .chat-msg {
-      max-width: 82%;
+      max-width: 80%;
       padding: 10px 14px;
+      border-radius: 10px;
       font-size: 0.92rem;
-      border: 1px solid var(--border-color);
-    }
-
-    .chat-msg.bot {
-      align-self: flex-start;
-      background-color: var(--bg-surface);
-      color: var(--text-primary);
+      white-space: pre-wrap;
     }
 
     .chat-msg.user {
       align-self: flex-end;
-      background-color: var(--vf-pine);
+      background: var(--forest-primary);
       color: #FFFFFF;
-      border-color: var(--vf-moss);
     }
 
-    .chat-input-row {
+    .chat-msg.bot {
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .chat-quick-bar {
       display: flex;
       gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-color);
+      overflow-x: auto;
     }
 
-    /* Modal for Electronic Receipt */
+    .quick-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Modal */
     .modal-backdrop {
-      display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 31, 23, 0.78);
-      z-index: 100;
+      background: rgba(15, 31, 23, 0.72);
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      z-index: 100;
     }
 
     .modal-backdrop.open {
       display: flex;
     }
 
-    .modal-content {
-      background: #FFFFFF;
-      color: #0F1F17;
-      width: 100%;
+    .modal-card {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
       max-width: 620px;
-      padding: 28px;
-      border: 2px solid var(--vf-pine);
+      width: 100%;
       max-height: 90vh;
       overflow-y: auto;
+      padding: 28px;
     }
 
-    .alert-box {
-      padding: 10px 14px;
-      border-left: 4px solid var(--vf-moss);
-      background-color: var(--bg-subtle);
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     @media print {
-      body * {
-        visibility: hidden;
-      }
-      #receipt-modal, #receipt-modal * {
-        visibility: visible;
-      }
-      #receipt-modal {
-        position: absolute;
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea {
+        position: fixed;
         left: 0;
         top: 0;
         width: 100%;
-        background: #FFFFFF;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        padding: 24px;
       }
-      .no-print {
-        display: none !important;
-      }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Header Banner Slider with H1 -->
-  <header class="hero-banner">
-    <div class="slider-track" id="slider-track"></div>
-    <div class="hero-overlay">
-      <div class="top-bar">
-        <span class="brand-tag">VOLTFLOW TENANT PORTAL</span>
-        <div class="controls-bar">
-          <select id="theme-select" aria-label="เลือกโหมดการแสดงผล" style="width: auto; padding: 5px 10px; font-size: 0.85rem;">
-            <option value="light">โหมดสว่าง (Light)</option>
-            <option value="dark">โหมดมืด (Dark)</option>
-            <option value="system">ตามระบบ (System)</option>
-          </select>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh">รีเฟรชข้อมูล</button>
-          <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-logout">ออกจากระบบ</button>
+  <!-- Top Navigation -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-title" id="topProjectName">VoltFlow</div>
+      <div class="topbar-actions">
+        <div class="theme-group" role="group" aria-label="โหมดสีหน้าจอ">
+          <button type="button" class="theme-btn" data-theme-val="light" onclick="setTheme('light')">สว่าง</button>
+          <button type="button" class="theme-btn" data-theme-val="dark" onclick="setTheme('dark')">มืด</button>
+          <button type="button" class="theme-btn" data-theme-val="system" onclick="setTheme('system')">ตามระบบ</button>
         </div>
-      </div>
-
-      <div class="hero-title-block">
-        <h1 id="portal-h1">ระบบบริการผู้เช่า VoltFlow Residence</h1>
-        <p id="portal-subtitle">ตรวจสอบใบแจ้งหนี้ ชำระเงินผ่านพร้อมเพย์ แจ้งซ่อม และติดตามการใช้พลังงาน</p>
-      </div>
-
-      <div class="slider-controls">
-        <div class="slider-dots" id="slider-dots"></div>
-        <div class="slider-arrows">
-          <button type="button" id="slide-prev">ก่อนหน้า</button>
-          <button type="button" id="slide-next">ถัดไป</button>
-        </div>
+        <button type="button" class="btn btn-top" onclick="syncAllData(true)">รีเฟรช</button>
+        <button type="button" class="btn btn-top hidden" id="logoutBtn" onclick="logoutTenant()">ออกจากระบบ</button>
       </div>
     </div>
   </header>
 
   <main class="container">
     <!-- Login View -->
-    <section id="login-section" class="login-wrapper">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">เข้าสู่ระบบพอร์ทัลผู้เช่า</h2>
+    <section id="loginView" class="login-box">
+      <h1 id="loginHeading">เข้าสู่ระบบผู้เช่า</h1>
+      <div id="loginError" class="alert-box alert-danger hidden"></div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="loginRoom">รหัสห้องพัก</label>
+          <input type="text" id="loginRoom" class="form-control" required placeholder="ระบุรหัสห้องพัก" />
         </div>
-        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 16px;">
-          กรุณาระบุรหัสห้องพักและรหัสผ่าน PIN 4 หลัก หรือเข้าใช้งานผ่าน Magic Link ที่ได้รับจากผู้ดูแลอาคาร
-        </p>
-        <form id="tenant-login-form">
-          <div class="form-group">
-            <label for="login-room-id">รหัสห้องพัก (เช่น A101)</label>
-            <input type="text" id="login-room-id" placeholder="ระบุรหัสห้องพัก" required />
-          </div>
-          <div class="form-group">
-            <label for="login-pin">รหัส PIN</label>
-            <input type="password" id="login-pin" placeholder="ระบุรหัส PIN" required />
-          </div>
-          <div id="login-error" class="alert-box hidden" style="border-color: #5C2626;"></div>
-          <button type="submit" class="btn btn-primary" style="width: 100%;">เข้าสู่ระบบ</button>
-        </form>
-      </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPin">รหัสผ่าน PIN</label>
+          <input type="password" id="loginPin" class="form-control" required placeholder="ระบุรหัส PIN" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">เข้าสู่ระบบ</button>
+      </form>
     </section>
 
-    <!-- Authenticated Tenant Dashboard -->
-    <section id="dashboard-section" class="hidden">
-      <div class="card" style="padding: 14px 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-          <div>
-            <strong>ห้องพัก:</strong> <span id="tenant-room-display">-</span> |
-            <strong>อาคาร:</strong> <span id="tenant-building-display">-</span> |
-            <strong>ผู้เช่า:</strong> <span id="tenant-name-display">-</span>
-          </div>
-          <div>
-            <span class="badge" id="sync-status-badge">สถานะการเชื่อมต่อ: พร้อมใช้งาน</span>
-          </div>
+    <!-- Authenticated Tenant Portal -->
+    <section id="portalView" class="hidden">
+      <!-- Dynamic Banner Slider with H1 -->
+      <div class="hero-wrapper" id="heroSlider">
+        <div class="slides-track" id="slidesTrack"></div>
+        <div class="hero-overlay">
+          <h1 id="heroTitle">VoltFlow</h1>
+          <div class="hero-room-meta" id="heroRoomInfo"></div>
         </div>
+        <button type="button" class="slider-arrow slider-prev" onclick="moveSlide(-1)" aria-label="ภาพก่อนหน้า">&#10094;</button>
+        <button type="button" class="slider-arrow slider-next" onclick="moveSlide(1)" aria-label="ภาพถัดไป">&#10095;</button>
+        <div class="slider-dots" id="sliderDots"></div>
       </div>
 
-      <nav class="nav-tabs">
-        <button type="button" class="nav-tab active" data-tab="tab-invoice">ใบแจ้งหนี้ล่าสุดและชำระเงิน</button>
-        <button type="button" class="nav-tab" data-tab="tab-history">ประวัติบิลและใบเสร็จรับเงิน</button>
-        <button type="button" class="nav-tab" data-tab="tab-service">แจ้งซ่อมและคำร้องบริการ</button>
-        <button type="button" class="nav-tab" data-tab="tab-chatbot">ผู้ช่วยตรวจสอบค่าน้ำ-ค่าไฟ</button>
+      <!-- Tabs Navigation -->
+      <nav class="tabs-nav" role="tablist">
+        <button type="button" class="tab-btn active" onclick="switchTab('tabInvoice', this)">ใบแจ้งหนี้ล่าสุด</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tabHistory', this)">ประวัติบิลและใบเสร็จ</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tabMaintenance', this)">แจ้งซ่อมและคำร้อง</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tabChatbot', this)">สอบถามค่าน้ำ-ค่าไฟ</button>
       </nav>
 
-      <!-- Tab 1: Latest Invoice & Payment -->
-      <div id="tab-invoice" class="tab-panel active">
-        <div id="no-bill-box" class="card hidden">
-          <p>ยังไม่มีรายการใบแจ้งหนี้ในระบบสำหรับห้องพักนี้</p>
+      <!-- Tab 1: Current Invoice & PromptPay Payment -->
+      <div id="tabInvoice" class="tab-panel active">
+        <div id="noBillNotice" class="card hidden">
+          <p>ยังไม่มีรายการใบแจ้งหนี้สำหรับห้องพักนี้</p>
         </div>
 
-        <div id="latest-bill-wrapper" class="grid-2">
+        <div id="invoiceContent" class="grid-2 hidden">
           <!-- Invoice Breakdown -->
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">รายละเอียดใบแจ้งหนี้: <span id="inv-id">-</span></h2>
-              <span class="badge" id="inv-status-badge">-</span>
+              <span class="card-title" id="invTitle">ใบแจ้งหนี้</span>
+              <span id="invStatusBadge" class="badge"></span>
             </div>
-            <div style="font-size: 0.9rem; margin-bottom: 12px; color: var(--text-secondary);">
-              <div><strong>รอบบิลประจำเดือน:</strong> <span id="inv-month">-</span></div>
-              <div><strong>วันครบกำหนดชำระ:</strong> <span id="inv-due">-</span></div>
-            </div>
-            <div id="inv-reject-alert" class="alert-box hidden" style="border-color: #5C2626;"></div>
 
-            <table class="invoice-table">
-              <thead>
-                <tr>
-                  <th>รายการค่าใช้จ่าย</th>
-                  <th class="text-right">รายละเอียดหน่วย</th>
-                  <th class="text-right">จำนวนเงิน (บาท)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>ค่าเช่าห้องพักพื้นฐาน</td>
-                  <td class="text-right">รายเดือน</td>
-                  <td class="text-right" id="inv-base-rent">0.00</td>
-                </tr>
-                <tr>
-                  <td>ค่าบริการส่วนกลาง</td>
-                  <td class="text-right">รายเดือน</td>
-                  <td class="text-right" id="inv-common-fee">0.00</td>
-                </tr>
-                <tr>
-                  <td>
-                    ค่าน้ำประปา<br />
-                    <small style="color: var(--text-muted);" id="inv-water-meter">มิเตอร์: 0 - 0</small>
-                  </td>
-                  <td class="text-right" id="inv-water-units">0 หน่วย</td>
-                  <td class="text-right" id="inv-water-amount">0.00</td>
-                </tr>
-                <tr>
-                  <td>
-                    ค่าไฟฟ้า<br />
-                    <small style="color: var(--text-muted);" id="inv-elec-meter">มิเตอร์: 0 - 0</small>
-                  </td>
-                  <td class="text-right" id="inv-elec-units">0 หน่วย</td>
-                  <td class="text-right" id="inv-elec-amount">0.00</td>
-                </tr>
-                <tr>
-                  <td>ค่าปรับชำระล่าช้า</td>
-                  <td class="text-right">ตามเงื่อนไขโครงการ</td>
-                  <td class="text-right" id="inv-late-fee">0.00</td>
-                </tr>
-                <tr class="total-row">
-                  <td colspan="2">ยอดเงินสุทธิที่ต้องชำระ</td>
-                  <td class="text-right" id="inv-total">0.00</td>
-                </tr>
-              </tbody>
-            </table>
+            <div id="rejectAlert" class="alert-box alert-danger hidden"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>รายการ</th>
+                    <th class="text-right">รายละเอียดหน่วย</th>
+                    <th class="text-right">จำนวนเงิน (บาท)</th>
+                  </tr>
+                </thead>
+                <tbody id="invoiceBreakdownBody"></tbody>
+              </table>
+            </div>
+
+            <div class="total-summary">
+              <div>
+                <div style="font-weight: 600;">ยอดชำระสุทธิ</div>
+                <div style="font-size: 0.84rem; color: var(--text-muted);" id="invDueDateText"></div>
+              </div>
+              <div class="total-amount" id="invTotalAmount">0.00</div>
+            </div>
           </div>
 
           <!-- PromptPay QR & Slip Upload -->
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">ชำระเงินผ่าน PromptPay QR Code</h2>
+              <span class="card-title">ชำระเงินผ่าน PromptPay</span>
             </div>
-            <p style="font-size: 0.88rem; color: var(--text-secondary);">
-              สแกนคิวอาร์โค้ดมาตรฐาน EMVCo (CRC-16/CCITT-FALSE) ด้านล่าง ระบบระบุยอดเงินสุทธิอัตโนมัติ
-            </p>
-            <div class="qr-container">
-              <div id="promptpay-qrcode"></div>
-              <div style="margin-top: 10px; font-weight: 700; font-size: 1rem;">
-                ยอดชำระ: <span id="qr-amount-label">0.00</span> บาท
-              </div>
-              <div style="font-size: 0.82rem; color: #3D4337;">
-                หมายเลขพร้อมเพย์: <span id="qr-pp-id">-</span> | Checksum CRC-16: <span id="qr-crc-hex">-</span>
-              </div>
-            </div>
-            <div class="payload-box" id="emvco-payload-text"></div>
 
-            <div id="slip-upload-section" style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 16px;">
-              <h3 style="font-size: 1rem; margin-bottom: 8px;">อัปโหลดหลักฐานการโอนเงิน (สลิป)</h3>
-              <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 10px;">
-                ระบบจะย่อขนาดภาพอัตโนมัติ (ความกว้างสูงสุด 1000px, JPEG 0.8) บันทึกลง Storage และตรวจสอบความถูกต้องผ่าน Slip Verification API
-              </p>
-              <div class="form-group">
-                <input type="file" id="slip-file-input" accept="image/*" />
+            <div id="paymentActionSection">
+              <div class="qr-box">
+                <div class="qr-header-bar">Thai QR Payment</div>
+                <canvas id="promptpayCanvas" width="220" height="220"></canvas>
+                <div style="margin-top: 10px; font-weight: 700; font-size: 1rem;" id="qrAmountLabel">0.00 บาท</div>
+                <div style="font-size: 0.82rem; color: #3D4337;" id="qrPromptPayTarget"></div>
               </div>
-              <button type="button" class="btn btn-primary" id="btn-upload-slip" style="width: 100%;">
-                ส่งหลักฐานการโอนเงินและตรวจสอบสลิป
-              </button>
-              <div id="slip-upload-feedback" class="alert-box hidden" style="margin-top: 12px;"></div>
+
+              <div class="form-group">
+                <label class="form-label" for="slipFileInput">แนบหลักฐานการโอนเงิน</label>
+                <input type="file" id="slipFileInput" accept="image/*" class="form-control" />
+              </div>
+              <button type="button" id="submitSlipBtn" class="btn btn-primary" style="width: 100%;" onclick="uploadAndVerifySlip()">ยืนยันการส่งหลักฐานชำระเงิน</button>
+              <div id="uploadStatusMsg" class="alert-box hidden" style="margin-top: 12px;"></div>
+            </div>
+
+            <div id="paymentCompletedSection" class="hidden">
+              <div class="alert-box">
+                <div style="font-weight: 600; margin-bottom: 6px;" id="paymentStateHeading"></div>
+                <div id="paymentStateDetail" style="font-size: 0.88rem;"></div>
+              </div>
+              <button type="button" id="viewCurrentReceiptBtn" class="btn btn-primary hidden" style="width: 100%;" onclick="openLatestReceipt()">เปิดใบเสร็จรับเงินอิเล็กทรอนิกส์</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Tab 2: Billing History & Electronic Receipts -->
-      <div id="tab-history" class="tab-panel">
+      <!-- Tab 2: Billing History & E-Receipts -->
+      <div id="tabHistory" class="tab-panel">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">ประวัติใบแจ้งหนี้และใบเสร็จรับเงินอิเล็กทรอนิกส์</h2>
+            <span class="card-title">ประวัติใบแจ้งหนี้และใบเสร็จรับเงิน</span>
           </div>
-          <div style="overflow-x: auto;">
-            <table class="data-table">
+          <div class="table-wrap">
+            <table>
               <thead>
                 <tr>
                   <th>เลขที่บิล</th>
                   <th>รอบเดือน</th>
-                  <th class="text-right">น้ำ (หน่วย)</th>
-                  <th class="text-right">ไฟ (หน่วย)</th>
+                  <th class="text-right">หน่วยน้ำ</th>
+                  <th class="text-right">หน่วยไฟ</th>
                   <th class="text-right">ยอดสุทธิ (บาท)</th>
-                  <th>สถานะ</th>
-                  <th>เลขที่ใบเสร็จ</th>
-                  <th>ดำเนินการ</th>
+                  <th class="text-center">สถานะ</th>
+                  <th class="text-center">เอกสาร</th>
                 </tr>
               </thead>
-              <tbody id="history-table-body"></tbody>
+              <tbody id="historyTableBody"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- Tab 3: Service Requests -->
-      <div id="tab-service" class="tab-panel">
+      <!-- Tab 3: Maintenance Requests -->
+      <div id="tabMaintenance" class="tab-panel">
         <div class="grid-2">
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">ส่งคำร้องแจ้งซ่อม / บริการ</h2>
+              <span class="card-title">ส่งคำร้องแจ้งซ่อม</span>
             </div>
-            <form id="service-request-form">
+            <form onsubmit="submitMaintenance(event)">
               <div class="form-group">
-                <label for="req-category">หมวดหมู่คำร้อง</label>
-                <select id="req-category" required>
+                <label class="form-label" for="maintCategory">หมวดหมู่</label>
+                <select id="maintCategory" class="form-control" required>
                   <option value="ไฟฟ้า">ไฟฟ้า</option>
                   <option value="ประปา">ประปา</option>
-                  <option value="แอร์">แอร์ (เครื่องปรับอากาศ)</option>
+                  <option value="แอร์">แอร์</option>
                   <option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option>
                   <option value="อื่นๆ">อื่นๆ</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="req-description">รายละเอียดปัญหาที่พบ</label>
-                <textarea id="req-description" rows="4" placeholder="ระบุรายละเอียดอาการและช่วงเวลาที่สะดวกให้เข้าตรวจสอบ" required></textarea>
+                <label class="form-label" for="maintDesc">รายละเอียดอาการชำรุด</label>
+                <textarea id="maintDesc" rows="4" class="form-control" required placeholder="ระบุรายละเอียดปัญหาที่พบ"></textarea>
               </div>
-              <button type="submit" class="btn btn-primary">บันทึกคำร้องบริการ</button>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">บันทึกคำร้อง</button>
             </form>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">ประวัติคำร้องบริการของห้อง</h2>
+              <span class="card-title">ติดตามสถานะคำร้อง</span>
             </div>
-            <div style="overflow-x: auto;">
-              <table class="data-table">
+            <div class="table-wrap">
+              <table>
                 <thead>
                   <tr>
-                    <th>รหัสคำร้อง</th>
+                    <th>วันที่แจ้ง</th>
                     <th>หมวดหมู่</th>
                     <th>รายละเอียด</th>
                     <th>สถานะ</th>
-                    <th>วันที่แจ้ง</th>
                   </tr>
                 </thead>
-                <tbody id="service-table-body"></tbody>
+                <tbody id="maintTableBody"></tbody>
               </table>
             </div>
           </div>
@@ -755,65 +822,65 @@
       </div>
 
       <!-- Tab 4: Utility Chatbot -->
-      <div id="tab-chatbot" class="tab-panel">
+      <div id="tabChatbot" class="tab-panel">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">ระบบสอบถามข้อมูลค่าน้ำประปาและค่าไฟฟ้าอัตโนมัติ</h2>
+            <span class="card-title">ผู้ช่วยข้อมูลค่าน้ำและค่าไฟฟ้า</span>
           </div>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 12px;">
-            สามารถสอบถามข้อมูลเฉพาะที่เกี่ยวข้องกับค่าน้ำ ค่าไฟ เลขมิเตอร์ และการเปรียบเทียบค่าใช้จ่ายรายเดือนของห้องพักท่านเท่านั้น
-          </p>
-          <div class="chat-box" id="chat-messages">
-            <div class="chat-msg bot">
-              สวัสดีครับ ยินดีให้บริการสอบถามข้อมูลค่าน้ำประปา ค่าไฟฟ้า และเปรียบเทียบสถิติรายเดือนของห้องพักท่าน กรุณาระบุคำถามที่ต้องการทราบ
+          <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+              <div class="chat-msg bot">สวัสดีครับ สามารถสอบถามข้อมูลค่าน้ำประปา ค่าไฟฟ้า เลขมิเตอร์ หรือเปรียบเทียบยอดการใช้งานย้อนหลังของห้องพักได้ทันที</div>
             </div>
+            <div class="chat-quick-bar">
+              <button type="button" class="quick-chip" onclick="sendQuickChat('สรุปค่าน้ำและค่าไฟเดือนล่าสุดให้หน่อย')">สรุปยอดเดือนล่าสุด</button>
+              <button type="button" class="quick-chip" onclick="sendQuickChat('เปรียบเทียบหน่วยน้ำและหน่วยไฟเดือนนี้กับเดือนก่อนหน้า')">เปรียบเทียบเดือนก่อนหน้า</button>
+              <button type="button" class="quick-chip" onclick="sendQuickChat('อธิบายวิธีคำนวณค่าน้ำขั้นต่ำและค่าไฟของห้องนี้')">เกณฑ์การคำนวณอัตรา</button>
+            </div>
+            <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
+              <input type="text" id="chatInput" class="form-control" placeholder="พิมพ์คำถามเกี่ยวกับค่าน้ำหรือค่าไฟฟ้า..." required />
+              <button type="submit" id="chatSendBtn" class="btn btn-primary">ส่ง</button>
+            </form>
           </div>
-          <form id="chat-form" class="chat-input-row">
-            <input type="text" id="chat-input" placeholder="ตัวอย่าง: เดือนนี้ค่าน้ำค่าไฟเท่าไร หรือ ลองเปรียบเทียบเดือนนี้กับเดือนก่อน" required />
-            <button type="submit" class="btn btn-primary" id="btn-chat-send" style="width: auto; white-space: nowrap;">ส่งคำถาม</button>
-          </form>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Modal: Electronic Receipt -->
-  <div id="receipt-modal" class="modal-backdrop">
-    <div class="modal-content">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0F1F17; padding-bottom: 14px; margin-bottom: 16px;">
+  <!-- E-Receipt Modal -->
+  <div id="receiptModal" class="modal-backdrop" onclick="if(event.target===this) closeReceiptModal()">
+    <div class="modal-card" id="receiptPrintArea">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--forest-primary); padding-bottom: 14px; margin-bottom: 16px;">
         <div>
-          <h2 id="rec-project-name" style="font-size: 1.35rem; color: #0F1F17;">VoltFlow Residence</h2>
-          <p style="font-size: 0.88rem; color: #3D4337;">ใบเสร็จรับเงินอิเล็กทรอนิกส์ (Electronic Receipt)</p>
+          <h2 id="recProjectName" style="font-size: 1.25rem; font-weight: 700;">VoltFlow</h2>
+          <div style="font-size: 0.88rem; color: var(--text-muted);">ใบเสร็จรับเงินอิเล็กทรอนิกส์</div>
         </div>
-        <div style="text-align: right; font-size: 0.9rem;">
-          <div><strong>เลขที่ใบเสร็จ:</strong> <span id="rec-no">-</span></div>
-          <div><strong>วันที่ชำระเงิน:</strong> <span id="rec-paid-date">-</span></div>
+        <div style="text-align: right;">
+          <div style="font-weight: 700;" id="recNumber">REC-000000</div>
+          <div style="font-size: 0.85rem;" id="recDate"></div>
         </div>
       </div>
 
-      <div style="margin-bottom: 16px; font-size: 0.92rem;">
-        <div><strong>ห้องพัก:</strong> <span id="rec-room">-</span> | <strong>ผู้ชำระเงิน:</strong> <span id="rec-tenant">-</span></div>
-        <div><strong>อ้างอิงใบแจ้งหนี้:</strong> <span id="rec-bill-id">-</span> (รอบเดือน <span id="rec-month">-</span>)</div>
-      </div>
+      <div style="margin-bottom: 16px; font-size: 0.92rem;" id="recTenantMeta"></div>
 
-      <table class="invoice-table" style="margin-bottom: 18px;">
+      <table>
         <thead>
           <tr>
-            <th style="background: #E5E8DD; color: #0F1F17;">รายการ</th>
-            <th class="text-right" style="background: #E5E8DD; color: #0F1F17;">จำนวนเงิน (บาท)</th>
+            <th>รายการชำระ</th>
+            <th class="text-right">หน่วย / รายละเอียด</th>
+            <th class="text-right">จำนวนเงิน (บาท)</th>
           </tr>
         </thead>
-        <tbody id="rec-items-body"></tbody>
+        <tbody id="recItemsBody"></tbody>
       </table>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
-        <div style="font-size: 0.82rem; color: #3D4337;">
-          เอกสารนี้ออกโดยระบบอัตโนมัติ VoltFlow
-        </div>
-        <div class="no-print" style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-primary" onclick="window.print()">สั่งพิมพ์ใบเสร็จ</button>
-          <button type="button" class="btn" id="btn-close-receipt">ปิดหน้าต่าง</button>
-        </div>
+      <div class="total-summary" style="margin-top: 16px;">
+        <span style="font-weight: 700;">รวมรับชำระทั้งสิ้น</span>
+        <span class="total-amount" id="recTotalAmount">0.00</span>
+      </div>
+
+      <div class="no-print" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-outline" onclick="closeReceiptModal()">ปิดหน้าต่าง</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">สั่งพิมพ์ใบเสร็จ</button>
       </div>
     </div>
   </div>
@@ -821,316 +888,381 @@
   <script>
     const SUPABASE_URL = "https://lfnsgchkihyopkvmcqym.supabase.co/rest/v1/";
     const SUPABASE_ANON_KEY = "sb_publishable_hzqHHT8MucM1jefIT5DCug_-GwU9Dt2";
-    const SUPABASE_STORAGE_URL = SUPABASE_URL.replace("/rest/v1/", "/storage/v1/");
+    const SUPABASE_BASE_URL = SUPABASE_URL.replace(/\/rest\/v1\/?$/, "");
+    const LOCAL_DB_KEY = "voltflow_dual_sync_db_v1";
 
-    // Local Storage Keys for Dual-Mode Sync with admin.html
-    const LS_KEYS = {
-      ROOMS: "voltflow_db_rooms",
-      BILLS: "voltflow_db_bills",
-      RULES: "voltflow_db_rules",
-      LOGS: "voltflow_db_logs",
-      REQUESTS: "voltflow_db_requests",
-      SESSION: "voltflow_tenant_session",
-      THEME: "voltflow_theme_mode"
-    };
-
-    // Default Seed Fallback (synced automatically with Admin)
-    const DEFAULT_RULES = {
-      id: 1,
-      project_name: "VoltFlow Residence",
-      promptpay_id: "0812345678",
-      water_rate: 18,
-      water_min_charge: 100,
-      elec_rate: 7.5,
-      due_day: 5,
-      late_fee_per_day: 50,
-      admin_password: "",
-      rpa_auto_overdue: true,
-      rpa_auto_receipt: true,
-      gemini_api_key: "",
-      slip_api_provider: "SLIPOK",
-      slip_api_endpoint: "",
-      slip_api_key: "",
-      banner_images: [
-        "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1400&q=80",
-        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1400&q=80",
-        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1400&q=80"
-      ]
-    };
-
-    let state = {
+    // State
+    let db = {
       rooms: [],
       bills: [],
-      rules: { ...DEFAULT_RULES },
-      requests: [],
-      currentRoomId: null,
-      slideIndex: 0,
-      slideTimer: null
+      workflow_rules: {
+        id: 1,
+        project_name: "VoltFlow Residence",
+        promptpay_id: "0812345678",
+        water_rate: 18,
+        water_min_charge: 100,
+        electric_rate: 7,
+        due_day: 5,
+        late_fee_per_day: 50,
+        admin_password: "admin1234",
+        rpa_auto_overdue: true,
+        rpa_auto_receipt: false,
+        gemini_api_key: "",
+        slip_api_endpoint: "",
+        slip_api_key: "",
+        banner_images: [
+          "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1400&q=80",
+          "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1400&q=80"
+        ]
+      },
+      bpm_logs: [],
+      maintenance_requests: []
     };
 
-    // -------------------------------------------------------------------------
-    // 1. Theme Management (Light / Dark / System)
-    // -------------------------------------------------------------------------
-    function applyTheme(mode) {
-      localStorage.setItem(LS_KEYS.THEME, mode);
-      const select = document.getElementById("theme-select");
-      if (select) select.value = mode;
+    let currentRoomId = null;
+    let currentSlideIndex = 0;
+    let slideTimer = null;
+    let touchStartX = 0;
 
+    // Theme Management (Light / Dark / System)
+    function applyTheme(mode) {
+      let effective = mode;
       if (mode === "system") {
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
-      } else {
-        document.documentElement.setAttribute("data-theme", mode);
+        effective = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
+      document.documentElement.setAttribute("data-theme", effective);
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.themeVal === mode);
+      });
+    }
+
+    function setTheme(mode) {
+      localStorage.setItem("voltflow_theme", mode);
+      applyTheme(mode);
     }
 
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-      if ((localStorage.getItem(LS_KEYS.THEME) || "system") === "system") {
+      if ((localStorage.getItem("voltflow_theme") || "system") === "system") {
         applyTheme("system");
       }
     });
 
-    // -------------------------------------------------------------------------
-    // 2. Dual-Mode Data Synchronization (Supabase REST + localStorage)
-    // -------------------------------------------------------------------------
-    async function supabaseFetch(table, query = "") {
-      const res = await fetch(`${SUPABASE_URL}${table}${query}`, {
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json"
+    // Dual-Mode Storage Engine (Supabase REST + localStorage Sync)
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          db = { ...db, ...parsed };
         }
-      });
-      if (!res.ok) throw new Error(`Supabase error: ${res.status}`);
-      return await res.json();
+      } catch (e) {}
     }
 
-    async function supabaseUpsert(table, payload, onConflict = "") {
-      const query = onConflict ? `?on_conflict=${onConflict}` : "";
-      const res = await fetch(`${SUPABASE_URL}${table}${query}`, {
-        method: "POST",
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json",
-          "Prefer": "resolution=merge-duplicates,return=representation"
-        },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error(`Supabase upsert failed: ${res.status}`);
-      return await res.json();
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(db));
+      } catch (e) {}
     }
 
-    async function writeAuditLog(phase, action, actor, details) {
-      const entry = {
-        phase,
-        action,
-        actor,
-        details,
-        created_at: new Date().toISOString()
+    async function sbFetch(path, options = {}) {
+      const headers = {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
       };
-      const localLogs = JSON.parse(localStorage.getItem(LS_KEYS.LOGS) || "[]");
-      localLogs.unshift({ id: Date.now(), ...entry });
-      localStorage.setItem(LS_KEYS.LOGS, JSON.stringify(localLogs.slice(0, 200)));
-
-      try {
-        await supabaseUpsert("bpm_logs", entry);
-      } catch (_) {
-        // Fallback retained in localStorage
-      }
+      const res = await fetch(`${SUPABASE_URL}${path}`, { ...options, headers });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
     }
 
-    async function syncAllData() {
-      const badge = document.getElementById("sync-status-badge");
+    async function syncAllData(manual = false) {
+      loadLocalCache();
       try {
-        const [roomsData, billsData, rulesData, reqData] = await Promise.all([
-          supabaseFetch("rooms", "?select=*&order=room_id.asc"),
-          supabaseFetch("bills", "?select=*&order=created_at.desc"),
-          supabaseFetch("workflow_rules", "?select=*&id=eq.1"),
-          supabaseFetch("service_requests", "?select=*&order=created_at.desc")
+        const [rooms, bills, rules, maint] = await Promise.all([
+          sbFetch("rooms?select=*&order=id.asc"),
+          sbFetch("bills?select=*&order=billing_month.desc,created_at.desc"),
+          sbFetch("workflow_rules?select=*&id=eq.1"),
+          sbFetch("maintenance_requests?select=*&order=created_at.desc")
         ]);
-
-        if (Array.isArray(roomsData) && roomsData.length > 0) {
-          state.rooms = roomsData;
-          localStorage.setItem(LS_KEYS.ROOMS, JSON.stringify(roomsData));
-        } else {
-          state.rooms = JSON.parse(localStorage.getItem(LS_KEYS.ROOMS) || "[]");
-        }
-
-        if (Array.isArray(billsData)) {
-          state.bills = billsData;
-          localStorage.setItem(LS_KEYS.BILLS, JSON.stringify(billsData));
-        }
-
-        if (Array.isArray(rulesData) && rulesData.length > 0) {
-          state.rules = { ...DEFAULT_RULES, ...rulesData[0] };
-          localStorage.setItem(LS_KEYS.RULES, JSON.stringify(state.rules));
-        } else {
-          const cachedRules = JSON.parse(localStorage.getItem(LS_KEYS.RULES) || "null");
-          if (cachedRules) state.rules = { ...DEFAULT_RULES, ...cachedRules };
-        }
-
-        if (Array.isArray(reqData)) {
-          state.requests = reqData;
-          localStorage.setItem(LS_KEYS.REQUESTS, JSON.stringify(reqData));
-        }
-
-        if (badge) badge.textContent = "สถานะการเชื่อมต่อ: ซิงค์ฐานข้อมูลเรียบร้อย";
+        if (Array.isArray(rooms) && rooms.length > 0) db.rooms = rooms;
+        if (Array.isArray(bills)) db.bills = bills;
+        if (Array.isArray(rules) && rules.length > 0) db.workflow_rules = { ...db.workflow_rules, ...rules[0] };
+        if (Array.isArray(maint)) db.maintenance_requests = maint;
+        saveLocalCache();
       } catch (err) {
-        // Offline / Dual-Mode localStorage fallback
-        state.rooms = JSON.parse(localStorage.getItem(LS_KEYS.ROOMS) || "[]");
-        state.bills = JSON.parse(localStorage.getItem(LS_KEYS.BILLS) || "[]");
-        const cachedRules = JSON.parse(localStorage.getItem(LS_KEYS.RULES) || "null");
-        if (cachedRules) state.rules = { ...DEFAULT_RULES, ...cachedRules };
-        state.requests = JSON.parse(localStorage.getItem(LS_KEYS.REQUESTS) || "[]");
-
-        if (badge) badge.textContent = "สถานะการเชื่อมต่อ: โหมดซิงค์ภายในเบราว์เซอร์";
+        // Fallback smoothly to localStorage dual-mode cache
       }
-
-      renderBannerSlider();
-      if (state.currentRoomId) {
-        renderTenantDashboard();
-      }
+      renderPortal();
     }
 
-    // Listen to cross-tab updates from admin.html
     window.addEventListener("storage", (e) => {
-      if (Object.values(LS_KEYS).includes(e.key)) {
-        state.rooms = JSON.parse(localStorage.getItem(LS_KEYS.ROOMS) || "[]");
-        state.bills = JSON.parse(localStorage.getItem(LS_KEYS.BILLS) || "[]");
-        const cachedRules = JSON.parse(localStorage.getItem(LS_KEYS.RULES) || "null");
-        if (cachedRules) state.rules = { ...DEFAULT_RULES, ...cachedRules };
-        state.requests = JSON.parse(localStorage.getItem(LS_KEYS.REQUESTS) || "[]");
-        renderBannerSlider();
-        if (state.currentRoomId) renderTenantDashboard();
+      if (e.key === LOCAL_DB_KEY) {
+        loadLocalCache();
+        renderPortal();
       }
     });
 
-    // -------------------------------------------------------------------------
-    // 3. Banner Carousel & H1 Header (Images managed from Admin)
-    // -------------------------------------------------------------------------
-    function renderBannerSlider() {
-      const h1 = document.getElementById("portal-h1");
-      h1.textContent = `ระบบบริการผู้เช่า ${state.rules.project_name || "VoltFlow Residence"}`;
-
-      const images = Array.isArray(state.rules.banner_images) && state.rules.banner_images.length > 0
-        ? state.rules.banner_images
-        : DEFAULT_RULES.banner_images;
-
-      const track = document.getElementById("slider-track");
-      const dots = document.getElementById("slider-dots");
-      track.innerHTML = "";
-      dots.innerHTML = "";
-
-      images.forEach((url, idx) => {
-        const slide = document.createElement("div");
-        slide.className = "slide-item";
-        slide.style.backgroundImage = `url('${url}')`;
-        track.appendChild(slide);
-
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = `slider-dot ${idx === state.slideIndex ? "active" : ""}`;
-        dot.setAttribute("aria-label", `สไลด์ที่ ${idx + 1}`);
-        dot.addEventListener("click", () => goToSlide(idx));
-        dots.appendChild(dot);
-      });
-
-      if (state.slideIndex >= images.length) state.slideIndex = 0;
-      track.style.transform = `translateX(-${state.slideIndex * 100}%)`;
-
-      if (state.slideTimer) clearInterval(state.slideTimer);
-      if (images.length > 1) {
-        state.slideTimer = setInterval(() => {
-          goToSlide((state.slideIndex + 1) % images.length);
-        }, 5000);
-      }
-    }
-
-    function goToSlide(index) {
-      const images = Array.isArray(state.rules.banner_images) && state.rules.banner_images.length > 0
-        ? state.rules.banner_images
-        : DEFAULT_RULES.banner_images;
-      state.slideIndex = (index + images.length) % images.length;
-      const track = document.getElementById("slider-track");
-      track.style.transform = `translateX(-${state.slideIndex * 100}%)`;
-      document.querySelectorAll(".slider-dot").forEach((d, idx) => {
-        d.classList.toggle("active", idx === state.slideIndex);
-      });
-    }
-
-    // -------------------------------------------------------------------------
-    // 4. Authentication & Magic Link Auto-Login
-    // -------------------------------------------------------------------------
-    function checkAuthentication() {
+    // Magic Link & Session Authentication
+    function checkAutoLogin() {
       const params = new URLSearchParams(window.location.search);
-      const magicRoom = params.get("room");
-      const magicToken = params.get("token");
+      const qRoom = params.get("room");
+      const qPin = params.get("pin");
+      const token = params.get("token");
 
-      if (magicRoom && magicToken) {
-        const matched = state.rooms.find(
-          (r) => r.room_id.toUpperCase() === magicRoom.toUpperCase() && r.magic_token === magicToken
-        );
-        if (matched) {
-          loginSuccess(matched.room_id, "MAGIC_LINK");
-          window.history.replaceState({}, document.title, window.location.pathname);
-          return;
-        }
+      if (token) {
+        try {
+          const decoded = atob(token).split(":");
+          if (decoded.length === 2 && authenticateRoom(decoded[0], decoded[1])) return;
+        } catch (e) {}
       }
 
-      const savedRoom = localStorage.getItem(LS_KEYS.SESSION);
-      if (savedRoom && state.rooms.some((r) => r.room_id === savedRoom)) {
-        loginSuccess(savedRoom, "SESSION_RESTORE");
+      if (qRoom && qPin) {
+        if (authenticateRoom(qRoom.trim(), qPin.trim())) return;
+      }
+
+      const savedRoom = sessionStorage.getItem("voltflow_tenant_room");
+      if (savedRoom && db.rooms.some(r => r.id === savedRoom)) {
+        currentRoomId = savedRoom;
+        showPortal();
       }
     }
 
-    function loginSuccess(roomId, method) {
-      state.currentRoomId = roomId;
-      localStorage.setItem(LS_KEYS.SESSION, roomId);
-      document.getElementById("login-section").classList.add("hidden");
-      document.getElementById("dashboard-section").classList.remove("hidden");
-      document.getElementById("btn-logout").classList.remove("hidden");
-      if (method !== "SESSION_RESTORE") {
-        writeAuditLog("TENANT_PORTAL", "TENANT_LOGIN", roomId, `เข้าสู่ระบบสำเร็จผ่าน ${method}`);
+    function authenticateRoom(roomId, pin) {
+      const room = db.rooms.find(r => r.id.toLowerCase() === roomId.toLowerCase() && String(r.pin) === String(pin));
+      if (room) {
+        currentRoomId = room.id;
+        sessionStorage.setItem("voltflow_tenant_room", room.id);
+        showPortal();
+        return true;
       }
-      renderTenantDashboard();
+      return false;
     }
 
-    document.getElementById("tenant-login-form").addEventListener("submit", (e) => {
+    function handleLogin(e) {
       e.preventDefault();
-      const roomInput = document.getElementById("login-room-id").value.trim().toUpperCase();
-      const pinInput = document.getElementById("login-pin").value.trim();
-      const errBox = document.getElementById("login-error");
+      const roomVal = document.getElementById("loginRoom").value.trim();
+      const pinVal = document.getElementById("loginPin").value.trim();
+      const errEl = document.getElementById("loginError");
 
-      const room = state.rooms.find(
-        (r) => r.room_id.toUpperCase() === roomInput && String(r.pin_code) === pinInput
-      );
+      if (authenticateRoom(roomVal, pinVal)) {
+        errEl.classList.add("hidden");
+      } else {
+        errEl.textContent = "รหัสห้องพักหรือรหัส PIN ไม่ถูกต้อง";
+        errEl.classList.remove("hidden");
+      }
+    }
 
-      if (!room) {
-        errBox.textContent = "รหัสห้องพักหรือรหัส PIN ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง";
-        errBox.classList.remove("hidden");
+    function logoutTenant() {
+      currentRoomId = null;
+      sessionStorage.removeItem("voltflow_tenant_room");
+      document.getElementById("portalView").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      if (slideTimer) clearInterval(slideTimer);
+    }
+
+    function showPortal() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("portalView").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      renderPortal();
+    }
+
+    // Banner Slider
+    function renderBannerSlider() {
+      const images = Array.isArray(db.workflow_rules.banner_images) && db.workflow_rules.banner_images.length > 0
+        ? db.workflow_rules.banner_images
+        : ["https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1400&q=80"];
+
+      const track = document.getElementById("slidesTrack");
+      const dots = document.getElementById("sliderDots");
+
+      track.innerHTML = images.map(url => `
+        <div class="slide-item" style="background-image: url('${escapeHtml(url)}');"></div>
+      `).join("");
+
+      dots.innerHTML = images.map((_, idx) => `
+        <button type="button" class="slider-dot ${idx === currentSlideIndex ? 'active' : ''}" onclick="goToSlide(${idx})" aria-label="ภาพที่ ${idx + 1}"></button>
+      `).join("");
+
+      if (currentSlideIndex >= images.length) currentSlideIndex = 0;
+      updateSliderPosition();
+
+      if (slideTimer) clearInterval(slideTimer);
+      if (images.length > 1) {
+        slideTimer = setInterval(() => moveSlide(1), 5500);
+      }
+    }
+
+    function moveSlide(step) {
+      const count = document.getElementById("slidesTrack").children.length;
+      if (count <= 1) return;
+      currentSlideIndex = (currentSlideIndex + step + count) % count;
+      updateSliderPosition();
+    }
+
+    function goToSlide(idx) {
+      currentSlideIndex = idx;
+      updateSliderPosition();
+    }
+
+    function updateSliderPosition() {
+      const track = document.getElementById("slidesTrack");
+      track.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+      document.querySelectorAll(".slider-dot").forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === currentSlideIndex);
+      });
+    }
+
+    const heroEl = document.getElementById("heroSlider");
+    heroEl.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    heroEl.addEventListener("touchend", e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) moveSlide(diff < 0 ? 1 : -1);
+    }, { passive: true });
+
+    // Tabs
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    // Main Render
+    function renderPortal() {
+      const projectName = db.workflow_rules.project_name || "VoltFlow";
+      document.getElementById("topProjectName").textContent = projectName;
+      document.getElementById("loginHeading").textContent = projectName;
+
+      if (!currentRoomId) return;
+      const room = db.rooms.find(r => r.id === currentRoomId);
+      if (!room) return;
+
+      document.getElementById("heroTitle").textContent = projectName;
+      document.getElementById("heroRoomInfo").textContent = `ห้อง ${room.id} (${room.building}) | ${room.tenant_name || "ผู้พักอาศัย"}`;
+      renderBannerSlider();
+
+      const roomBills = db.bills
+        .filter(b => b.room_id === room.id)
+        .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
+
+      renderLatestInvoice(roomBills[0]);
+      renderBillingHistory(roomBills);
+      renderMaintenanceList();
+    }
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case "PAID": return `<span class="badge badge-paid">ชำระแล้ว</span>`;
+        case "SLIP_SUBMITTED": return `<span class="badge badge-pending">รอตรวจสอบสลิป</span>`;
+        case "OVERDUE": return `<span class="badge badge-overdue">เกินกำหนดชำระ</span>`;
+        default: return `<span class="badge badge-unpaid">รอชำระเงิน</span>`;
+      }
+    }
+
+    function renderLatestInvoice(bill) {
+      const noBill = document.getElementById("noBillNotice");
+      const content = document.getElementById("invoiceContent");
+
+      if (!bill) {
+        noBill.classList.remove("hidden");
+        content.classList.add("hidden");
         return;
       }
 
-      errBox.classList.add("hidden");
-      loginSuccess(room.room_id, "ROOM_PIN");
-    });
+      noBill.classList.add("hidden");
+      content.classList.remove("hidden");
 
-    document.getElementById("btn-logout").addEventListener("click", () => {
-      state.currentRoomId = null;
-      localStorage.removeItem(LS_KEYS.SESSION);
-      document.getElementById("dashboard-section").classList.add("hidden");
-      document.getElementById("login-section").classList.remove("hidden");
-      document.getElementById("btn-logout").classList.add("hidden");
-    });
+      document.getElementById("invTitle").textContent = `ใบแจ้งหนี้ประจำเดือน ${bill.billing_month}`;
+      document.getElementById("invStatusBadge").innerHTML = getStatusBadge(bill.status);
 
-    // -------------------------------------------------------------------------
-    // 5. EMVCo PromptPay QR Payload + CRC-16/CCITT-FALSE Checksum
-    // -------------------------------------------------------------------------
-    function crc16CCITTFalse(str) {
+      const rejectEl = document.getElementById("rejectAlert");
+      if (bill.reject_reason && (bill.status === "UNPAID" || bill.status === "OVERDUE")) {
+        rejectEl.textContent = `หลักฐานการชำระเงินถูกปฏิเสธ: ${bill.reject_reason}`;
+        rejectEl.classList.remove("hidden");
+      } else {
+        rejectEl.classList.add("hidden");
+      }
+
+      const minCharge = Number(db.workflow_rules.water_min_charge || 0);
+      const waterRate = Number(db.workflow_rules.water_rate || 0);
+      const calcWater = Number(bill.water_units) * waterRate;
+      const isMinApplied = Number(bill.water_amount) > calcWater && Number(bill.water_amount) === minCharge;
+
+      const rows = [
+        {
+          name: "ค่าเช่าห้องพักพื้นฐาน",
+          detail: "รายเดือน",
+          amount: Number(bill.rent_amount)
+        },
+        {
+          name: "ค่าบริการส่วนกลาง",
+          detail: "รายเดือน",
+          amount: Number(bill.common_fee)
+        },
+        {
+          name: isMinApplied ? `ค่าน้ำประปา (คิดอัตราขั้นต่ำ ${minCharge.toFixed(2)} บาท)` : "ค่าน้ำประปา",
+          detail: `มิเตอร์ ${bill.water_prev} - ${bill.water_curr} (${bill.water_units} หน่วย)`,
+          amount: Number(bill.water_amount)
+        },
+        {
+          name: "ค่าไฟฟ้า",
+          detail: `มิเตอร์ ${bill.electric_prev} - ${bill.electric_curr} (${bill.electric_units} หน่วย)`,
+          amount: Number(bill.electric_amount)
+        }
+      ];
+
+      if (Number(bill.late_fee) > 0) {
+        rows.push({
+          name: "ค่าปรับชำระล่าช้า",
+          detail: "เกินกำหนดชำระ",
+          amount: Number(bill.late_fee)
+        });
+      }
+
+      document.getElementById("invoiceBreakdownBody").innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.name}</td>
+          <td class="text-right">${r.detail}</td>
+          <td class="text-right">${formatCurrency(r.amount)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("invDueDateText").textContent = `ครบกำหนดชำระ: ${bill.due_date}`;
+      document.getElementById("invTotalAmount").textContent = `${formatCurrency(bill.total_amount)} บาท`;
+
+      const payAction = document.getElementById("paymentActionSection");
+      const payDone = document.getElementById("paymentCompletedSection");
+      const recBtn = document.getElementById("viewCurrentReceiptBtn");
+
+      if (bill.status === "UNPAID" || bill.status === "OVERDUE") {
+        payAction.classList.remove("hidden");
+        payDone.classList.add("hidden");
+        renderPromptPayQR(db.workflow_rules.promptpay_id, Number(bill.total_amount));
+      } else {
+        payAction.classList.add("hidden");
+        payDone.classList.remove("hidden");
+        if (bill.status === "SLIP_SUBMITTED") {
+          document.getElementById("paymentStateHeading").textContent = "ส่งหลักฐานการโอนเงินเรียบร้อยแล้ว";
+          document.getElementById("paymentStateDetail").textContent = "ระบบกำลังตรวจสอบรายการชำระเงินของท่าน";
+          recBtn.classList.add("hidden");
+        } else if (bill.status === "PAID") {
+          document.getElementById("paymentStateHeading").textContent = "ชำระเงินเสร็จสมบูรณ์";
+          document.getElementById("paymentStateDetail").textContent = `เลขที่ใบเสร็จรับเงิน: ${bill.receipt_no}`;
+          recBtn.classList.remove("hidden");
+          recBtn.dataset.billId = bill.id;
+        }
+      }
+    }
+
+    // EMVCo PromptPay QR Payload + CRC-16/CCITT-FALSE
+    function crc16CCITTFALSE(str) {
       let crc = 0xFFFF;
       for (let i = 0; i < str.length; i++) {
-        crc ^= str.charCodeAt(i) << 8;
+        crc ^= (str.charCodeAt(i) & 0xFF) << 8;
         for (let j = 0; j < 8; j++) {
           if ((crc & 0x8000) !== 0) {
             crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
@@ -1142,317 +1274,358 @@
       return crc.toString(16).toUpperCase().padStart(4, "0");
     }
 
-    function formatTLV(tag, value) {
-      const len = String(value.length).padStart(2, "0");
-      return `${tag}${len}${value}`;
-    }
-
-    function generatePromptPayPayload(promptpayId, amount) {
-      const cleanId = String(promptpayId || "").replace(/[^0-9]/g, "");
-      let targetSubTag = "";
-
+    function buildPromptPayPayload(targetId, amount) {
+      const cleanId = String(targetId || "").replace(/[^0-9]/g, "");
+      let accTag = "";
       if (cleanId.length === 10 && cleanId.startsWith("0")) {
-        const intlPhone = "0066" + cleanId.substring(1);
-        targetSubTag = formatTLV("01", intlPhone);
+        const mobile = "0066" + cleanId.substring(1);
+        accTag = `01${String(mobile.length).padStart(2, "0")}${mobile}`;
       } else if (cleanId.length === 13) {
-        targetSubTag = formatTLV("02", cleanId);
+        accTag = `0213${cleanId}`;
       } else {
-        targetSubTag = formatTLV("03", cleanId.padEnd(15, "0"));
+        accTag = `03${String(cleanId.length).padStart(2, "0")}${cleanId}`;
       }
 
-      const merchantInfo = formatTLV("00", "A000000677010111") + targetSubTag;
-      const numericAmount = Number(amount || 0).toFixed(2);
+      const aid = "0016A000000677010111";
+      const merchantInfo = `${aid}${accTag}`;
+      const tag29 = `29${String(merchantInfo.length).padStart(2, "0")}${merchantInfo}`;
 
-      let payload =
-        formatTLV("00", "01") +
-        formatTLV("01", Number(amount) > 0 ? "12" : "11") +
-        formatTLV("29", merchantInfo) +
-        formatTLV("53", "764") +
-        (Number(amount) > 0 ? formatTLV("54", numericAmount) : "") +
-        formatTLV("58", "TH") +
-        "6304";
+      const amtStr = Number(amount).toFixed(2);
+      const tag54 = `54${String(amtStr.length).padStart(2, "0")}${amtStr}`;
 
-      const checksum = crc16CCITTFalse(payload);
-      return {
-        payload: payload + checksum,
-        checksum
-      };
+      const rawPayload = `000201010212${tag29}5303764${tag54}5802TH6304`;
+      const checksum = crc16CCITTFALSE(rawPayload);
+      return `${rawPayload}${checksum}`;
     }
 
-    function renderPromptPayQR(promptpayId, amount) {
-      const qrContainer = document.getElementById("promptpay-qrcode");
-      qrContainer.innerHTML = "";
-      const { payload, checksum } = generatePromptPayPayload(promptpayId, amount);
-
-      document.getElementById("qr-amount-label").textContent = Number(amount).toLocaleString("th-TH", { minimumFractionDigits: 2 });
-      document.getElementById("qr-pp-id").textContent = promptpayId;
-      document.getElementById("qr-crc-hex").textContent = checksum;
-      document.getElementById("emvco-payload-text").textContent = payload;
-
-      if (typeof QRCode !== "undefined") {
-        new QRCode(qrContainer, {
-          text: payload,
-          width: 190,
-          height: 190,
-          colorDark: "#0F1F17",
-          colorLight: "#FFFFFF",
-          correctLevel: QRCode.CorrectLevel.M
-        });
+    // Self-Contained Pure JavaScript QR Code Generator (ISO/IEC 18004, Versions 1-10, EC Level M)
+    const QR_GF_EXP = new Uint8Array(512);
+    const QR_GF_LOG = new Uint8Array(256);
+    (function initQrGalois() {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        QR_GF_EXP[i] = x;
+        QR_GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
       }
+      for (let i = 255; i < 512; i++) {
+        QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+      }
+    })();
+
+    function qrGfMul(a, b) {
+      return (a === 0 || b === 0) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
     }
 
-    // -------------------------------------------------------------------------
-    // 6. Render Tenant Dashboard, Latest Invoice, History & Service Requests
-    // -------------------------------------------------------------------------
-    function formatCurrency(val) {
-      return Number(val || 0).toLocaleString("th-TH", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function getStatusLabel(status) {
-      const map = {
-        UNPAID: { text: "รอชำระเงิน", cls: "badge" },
-        SLIP_SUBMITTED: { text: "รอตรวจสอบสลิป", cls: "badge badge-submitted" },
-        PAID: { text: "ชำระเงินเรียบร้อย", cls: "badge badge-paid" },
-        OVERDUE: { text: "เกินกำหนดชำระ", cls: "badge badge-overdue" },
-        REJECTED: { text: "สลิปไม่ผ่านการตรวจสอบ", cls: "badge badge-rejected" }
-      };
-      return map[status] || { text: status, cls: "badge" };
-    }
-
-    let activeLatestBill = null;
-
-    function renderTenantDashboard() {
-      const room = state.rooms.find((r) => r.room_id === state.currentRoomId);
-      if (!room) return;
-
-      document.getElementById("tenant-room-display").textContent = room.room_id;
-      document.getElementById("tenant-building-display").textContent = room.building;
-      document.getElementById("tenant-name-display").textContent = room.tenant_name || "ผู้พักอาศัย";
-
-      const roomBills = state.bills
-        .filter((b) => b.room_id === room.room_id)
-        .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
-
-      if (roomBills.length === 0) {
-        document.getElementById("no-bill-box").classList.remove("hidden");
-        document.getElementById("latest-bill-wrapper").classList.add("hidden");
-      } else {
-        document.getElementById("no-bill-box").classList.add("hidden");
-        document.getElementById("latest-bill-wrapper").classList.remove("hidden");
-
-        const latest = roomBills[0];
-        activeLatestBill = latest;
-        const st = getStatusLabel(latest.status);
-
-        document.getElementById("inv-id").textContent = latest.bill_id;
-        const statusBadge = document.getElementById("inv-status-badge");
-        statusBadge.textContent = st.text;
-        statusBadge.className = st.cls;
-
-        document.getElementById("inv-month").textContent = latest.billing_month;
-        document.getElementById("inv-due").textContent = latest.due_date;
-
-        const rejectAlert = document.getElementById("inv-reject-alert");
-        if (latest.status === "REJECTED" && latest.reject_reason) {
-          rejectAlert.textContent = `เหตุผลที่ปฏิเสธสลิป: ${latest.reject_reason} กรุณาอัปโหลดสลิปใหม่อีกครั้ง`;
-          rejectAlert.classList.remove("hidden");
-        } else {
-          rejectAlert.classList.add("hidden");
+    function qrRsRemainder(data, ecCount) {
+      let gen = [1];
+      for (let i = 0; i < ecCount; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        const factor = QR_GF_EXP[i];
+        for (let j = 0; j < gen.length; j++) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= qrGfMul(gen[j], factor);
         }
+        gen = next;
+      }
+      const res = new Uint8Array(data.length + ecCount);
+      res.set(data);
+      for (let i = 0; i < data.length; i++) {
+        const coef = res[i];
+        if (coef !== 0) {
+          for (let j = 0; j < gen.length; j++) {
+            res[i + j] ^= qrGfMul(gen[j], coef);
+          }
+        }
+      }
+      return res.slice(data.length);
+    }
 
-        document.getElementById("inv-base-rent").textContent = formatCurrency(latest.base_rent);
-        document.getElementById("inv-common-fee").textContent = formatCurrency(latest.common_fee);
+    const QR_VERSIONS_M = [
+      null,
+      [1, 14, 10, [[1, 16]], []],
+      [2, 26, 16, [[1, 28]], [6, 18]],
+      [3, 42, 26, [[1, 44]], [6, 22]],
+      [4, 62, 18, [[2, 32]], [6, 26]],
+      [5, 84, 24, [[2, 43]], [6, 30]],
+      [6, 106, 16, [[4, 27]], [6, 34]],
+      [7, 122, 18, [[4, 31]], [6, 22, 38]],
+      [8, 152, 22, [[2, 38], [2, 39]], [6, 24, 42]],
+      [9, 180, 22, [[3, 36], [2, 37]], [6, 26, 46]],
+      [10, 213, 26, [[4, 43], [1, 44]], [6, 28, 50]]
+    ];
 
-        document.getElementById("inv-water-meter").textContent = `มิเตอร์: ${latest.prev_water} - ${latest.curr_water}`;
-        const minWaterNote = Number(latest.water_units) * Number(state.rules.water_rate) < Number(state.rules.water_min_charge)
-          ? ` (${latest.water_units} หน่วย / คิดขั้นต่ำ)`
-          : ` (${latest.water_units} หน่วย)`;
-        document.getElementById("inv-water-units").textContent = minWaterNote;
-        document.getElementById("inv-water-amount").textContent = formatCurrency(latest.water_amount);
+    function generateQrMatrix(text) {
+      const bytes = new TextEncoder().encode(text);
+      let spec = null;
+      for (let v = 1; v <= 10; v++) {
+        if (bytes.length <= QR_VERSIONS_M[v][1]) {
+          spec = QR_VERSIONS_M[v];
+          break;
+        }
+      }
+      if (!spec) throw new Error("Payload exceeds QR capacity");
 
-        document.getElementById("inv-elec-meter").textContent = `มิเตอร์: ${latest.prev_elec} - ${latest.curr_elec}`;
-        document.getElementById("inv-elec-units").textContent = `${latest.elec_units} หน่วย`;
-        document.getElementById("inv-elec-amount").textContent = formatCurrency(latest.elec_amount);
+      const [ver, , ecPerBlock, blockGroups, alignCenters] = spec;
+      const totalDataWords = blockGroups.reduce((s, g) => s + g[0] * g[1], 0);
 
-        document.getElementById("inv-late-fee").textContent = formatCurrency(latest.late_fee);
-        document.getElementById("inv-total").textContent = formatCurrency(latest.total_amount);
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, ver >= 10 ? 16 : 8);
+      for (const b of bytes) pushBits(b, 8);
 
-        renderPromptPayQR(state.rules.promptpay_id, latest.total_amount);
+      const maxBits = totalDataWords * 8;
+      pushBits(0, Math.min(4, maxBits - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
 
-        const uploadSec = document.getElementById("slip-upload-section");
-        if (latest.status === "PAID") {
-          uploadSec.classList.add("hidden");
-        } else {
-          uploadSec.classList.remove("hidden");
+      const dataWords = new Uint8Array(totalDataWords);
+      for (let i = 0; i < bits.length / 8; i++) {
+        let byteVal = 0;
+        for (let b = 0; b < 8; b++) byteVal = (byteVal << 1) | bits[i * 8 + b];
+        dataWords[i] = byteVal;
+      }
+      const padBytes = [0xEC, 0x11];
+      for (let i = bits.length / 8, p = 0; i < totalDataWords; i++, p ^= 1) {
+        dataWords[i] = padBytes[p];
+      }
+
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let offset = 0;
+      for (const [count, dLen] of blockGroups) {
+        for (let i = 0; i < count; i++) {
+          const slice = dataWords.slice(offset, offset + dLen);
+          offset += dLen;
+          dataBlocks.push(slice);
+          ecBlocks.push(qrRsRemainder(slice, ecPerBlock));
         }
       }
 
-      // Render History Table
-      const histBody = document.getElementById("history-table-body");
-      histBody.innerHTML = "";
-      roomBills.forEach((b) => {
-        const st = getStatusLabel(b.status);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${b.bill_id}</td>
-          <td>${b.billing_month}</td>
-          <td class="text-right">${b.water_units}</td>
-          <td class="text-right">${b.elec_units}</td>
-          <td class="text-right">${formatCurrency(b.total_amount)}</td>
-          <td><span class="${st.cls}">${st.text}</span></td>
-          <td>${b.receipt_no || "-"}</td>
-          <td>
-            ${b.status === "PAID"
-              ? `<button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModal('${b.bill_id}')">ดูใบเสร็จรับเงิน</button>`
-              : "-"}
-          </td>
-        `;
-        histBody.appendChild(tr);
-      });
+      const finalCodewords = [];
+      const maxDataLen = Math.max(...dataBlocks.map(b => b.length));
+      for (let i = 0; i < maxDataLen; i++) {
+        for (const blk of dataBlocks) if (i < blk.length) finalCodewords.push(blk[i]);
+      }
+      for (let i = 0; i < ecPerBlock; i++) {
+        for (const blk of ecBlocks) finalCodewords.push(blk[i]);
+      }
 
-      // Render Service Requests Table
-      const roomReqs = state.requests.filter((req) => req.room_id === room.room_id);
-      const srvBody = document.getElementById("service-table-body");
-      srvBody.innerHTML = "";
-      if (roomReqs.length === 0) {
-        srvBody.innerHTML = `<tr><td colspan="5" style="text-align:center;">ไม่มีประวัติคำร้องบริการ</td></tr>`;
-      } else {
-        roomReqs.forEach((req) => {
-          const statusMap = {
-            PENDING: "รอดำเนินการ",
-            IN_PROGRESS: "กำลังดำเนินการซ่อม",
-            RESOLVED: "ดำเนินการเสร็จสิ้น"
-          };
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${req.request_id}</td>
-            <td>${req.category}</td>
-            <td>${req.description}</td>
-            <td><span class="badge">${statusMap[req.status] || req.status}</span></td>
-            <td>${new Date(req.created_at).toLocaleDateString("th-TH")}</td>
-          `;
-          srvBody.appendChild(tr);
-        });
+      const size = ver * 4 + 17;
+      const modules = Array.from({ length: size }, () => new Uint8Array(size));
+      const reserved = Array.from({ length: size }, () => new Uint8Array(size));
+
+      const setFunc = (r, c, val) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          modules[r][c] = val ? 1 : 0;
+          reserved[r][c] = 1;
+        }
+      };
+
+      const drawFinder = (tr, tc) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const inRing = r === 0 || r === 6 || c === 0 || c === 6;
+            const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            setFunc(tr + r, tc + c, inOuter && (inRing || inCore));
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (const r of alignCenters) {
+        for (const c of alignCenters) {
+          if (reserved[r][c]) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const isDark = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+              setFunc(r + dr, c + dc, isDark);
+            }
+          }
+        }
+      }
+
+      for (let i = 8; i < size - 8; i++) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+
+      setFunc(size - 8, 8, 1);
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) {
+          reserved[8][i] = 1;
+          reserved[i][8] = 1;
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        reserved[8][size - 1 - i] = 1;
+        if (i < 7) reserved[size - 1 - i][8] = 1;
+      }
+
+      if (ver >= 7) {
+        let rem = ver << 12;
+        for (let i = 0; i < 6; i++) {
+          if ((rem >>> (17 - i)) & 1) rem ^= (0x1f25 << (5 - i));
+        }
+        const vBits = (ver << 12) | rem;
+        for (let k = 0; k < 18; k++) {
+          const bit = (vBits >>> k) & 1;
+          const a = size - 11 + (k % 3);
+          const b = Math.floor(k / 3);
+          setFunc(a, b, bit);
+          setFunc(b, a, bit);
+        }
+      }
+
+      const streamBits = [];
+      for (const cw of finalCodewords) {
+        for (let b = 7; b >= 0; b--) streamBits.push((cw >>> b) & 1);
+      }
+
+      let bitIdx = 0;
+      let dir = -1;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < size; step++) {
+          const r = dir === -1 ? size - 1 - step : step;
+          for (let dx = 0; dx < 2; dx++) {
+            const c = col - dx;
+            if (!reserved[r][c]) {
+              const rawBit = bitIdx < streamBits.length ? streamBits[bitIdx++] : 0;
+              const masked = ((r + c) % 2 === 0) ? (rawBit ^ 1) : rawBit;
+              modules[r][c] = masked;
+            }
+          }
+        }
+        dir = -dir;
+      }
+
+      const fmtBits = 0x5412;
+      const fmtCoords1 = [
+        [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+        [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+      ];
+      const fmtCoords2 = [
+        [size - 1, 8], [size - 2, 8], [size - 3, 8], [size - 4, 8],
+        [size - 5, 8], [size - 6, 8], [size - 7, 8],
+        [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5],
+        [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1]
+      ];
+      for (let i = 0; i < 15; i++) {
+        const bit = (fmtBits >>> (14 - i)) & 1;
+        const [r1, c1] = fmtCoords1[i];
+        const [r2, c2] = fmtCoords2[i];
+        modules[r1][c1] = bit;
+        modules[r2][c2] = bit;
+      }
+
+      return modules;
+    }
+
+    function drawQrToCanvas(canvas, text) {
+      const matrix = generateQrMatrix(text);
+      const count = matrix.length;
+      const quietZone = 3;
+      const totalModules = count + quietZone * 2;
+      const scale = Math.max(4, Math.floor(220 / totalModules));
+      const pixelSize = totalModules * scale;
+
+      canvas.width = pixelSize;
+      canvas.height = pixelSize;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, pixelSize, pixelSize);
+
+      ctx.fillStyle = "#0F1F17";
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (matrix[r][c]) {
+            ctx.fillRect((c + quietZone) * scale, (r + quietZone) * scale, scale, scale);
+          }
+        }
       }
     }
 
-    // -------------------------------------------------------------------------
-    // 7. HTML5 Canvas Image Compression + Storage Upload + Slip Verification API
-    // -------------------------------------------------------------------------
-    function compressImageCanvas(file, maxWidth = 1000, quality = 0.8) {
+    function renderPromptPayQR(targetId, amount) {
+      const payload = buildPromptPayPayload(targetId, amount);
+      const canvas = document.getElementById("promptpayCanvas");
+      document.getElementById("qrAmountLabel").textContent = `${formatCurrency(amount)} บาท`;
+      document.getElementById("qrPromptPayTarget").textContent = `PromptPay: ${targetId}`;
+
+      try {
+        drawQrToCanvas(canvas, payload);
+      } catch (err) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // HTML5 Canvas Compression (Max 1000px, JPEG 0.8) + Supabase Storage + Slip Verification API
+    function compressImageCanvas(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = (event) => {
+        reader.onload = ev => {
           const img = new Image();
           img.onload = () => {
             let width = img.width;
             let height = img.height;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
+            if (width > 1000) {
+              height = Math.round(height * (1000 / width));
+              width = 1000;
             }
             const canvas = document.createElement("canvas");
             canvas.width = width;
             canvas.height = height;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, width, height);
-
-            const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            canvas.toBlob(
-              (blob) => resolve({ blob, dataUrl }),
-              "image/jpeg",
-              quality
-            );
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+            canvas.toBlob(blob => {
+              resolve({ blob, dataUrl });
+            }, "image/jpeg", 0.8);
           };
           img.onerror = reject;
-          img.src = event.target.result;
+          img.src = ev.target.result;
         };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
-    async function verifySlipWithAPI(blob, expectedAmount) {
-      const apiKey = (state.rules.slip_api_key || "").trim();
-      const endpoint = (state.rules.slip_api_endpoint || "").trim();
+    async function uploadAndVerifySlip() {
+      const fileInput = document.getElementById("slipFileInput");
+      const statusEl = document.getElementById("uploadStatusMsg");
+      const btn = document.getElementById("submitSlipBtn");
 
-      if (!apiKey || !endpoint) {
-        return {
-          verified: false,
-          mode: "MANUAL_QUEUE",
-          message: "ยังไม่ได้ตั้งค่า Slip Verification API Key ในระบบแอดมิน ส่งสลิปเข้าสู่คิวตรวจสอบโดยเจ้าหน้าที่"
-        };
-      }
-
-      try {
-        const formData = new FormData();
-        formData.append("files", blob, "slip.jpg");
-        formData.append("amount", String(expectedAmount));
-        formData.append("log", "true");
-
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "x-authorization": apiKey
-          },
-          body: formData
-        });
-
-        const result = await res.json();
-        if (res.ok && result.success !== false) {
-          const detectedAmount = Number(result?.data?.amount || expectedAmount);
-          const isAmountExact = Math.abs(detectedAmount - Number(expectedAmount)) < 0.01;
-          return {
-            verified: isAmountExact,
-            mode: "API_VERIFIED",
-            raw: result,
-            message: isAmountExact
-              ? `ตรวจสอบสลิปผ่าน API สำเร็จ ยอดเงินตรงกัน (${formatCurrency(detectedAmount)} บาท)`
-              : `ยอดเงินในสลิป (${formatCurrency(detectedAmount)}) ไม่ตรงกับยอดบิล (${formatCurrency(expectedAmount)})`
-          };
-        }
-        return {
-          verified: false,
-          mode: "API_FAILED",
-          raw: result,
-          message: result?.message || "ไม่สามารถยืนยันสลิปผ่าน API ได้ ส่งให้ผู้ดูแลตรวจสอบ"
-        };
-      } catch (err) {
-        return {
-          verified: false,
-          mode: "API_ERROR",
-          message: "เกิดข้อผิดพลาดในการเชื่อมต่อ Slip Verification API ส่งเข้าคิวตรวจสอบโดยเจ้าหน้าที่"
-        };
-      }
-    }
-
-    document.getElementById("btn-upload-slip").addEventListener("click", async () => {
-      if (!activeLatestBill) return;
-      const fileInput = document.getElementById("slip-file-input");
-      const feedback = document.getElementById("slip-upload-feedback");
-
-      if (!fileInput.files || fileInput.files.length === 0) {
-        feedback.textContent = "กรุณาเลือกไฟล์ภาพสลิปการโอนเงินก่อนกดส่งหลักฐาน";
-        feedback.classList.remove("hidden");
+      if (!fileInput.files || !fileInput.files[0]) {
+        statusEl.textContent = "กรุณาเลือกไฟล์ภาพสลิปการโอนเงิน";
+        statusEl.classList.remove("hidden");
         return;
       }
 
-      const btn = document.getElementById("btn-upload-slip");
+      const roomBills = db.bills
+        .filter(b => b.room_id === currentRoomId)
+        .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
+      const bill = roomBills[0];
+      if (!bill) return;
+
       btn.disabled = true;
-      btn.textContent = "กำลังย่อภาพและตรวจสอบหลักฐาน...";
+      statusEl.textContent = "กำลังประมวลผลและอัปโหลดหลักฐานการโอนเงิน...";
+      statusEl.classList.remove("hidden");
 
       try {
-        const file = fileInput.files[0];
-        const { blob, dataUrl } = await compressImageCanvas(file, 1000, 0.8);
-        const fileName = `${activeLatestBill.bill_id}_${Date.now()}.jpg`;
-        let publicSlipUrl = dataUrl;
+        const { blob, dataUrl } = await compressImageCanvas(fileInput.files[0]);
+        const fileName = `${bill.id}_${Date.now()}.jpg`;
+        let finalSlipUrl = dataUrl;
 
-        // Upload compressed JPEG to Supabase Storage bucket 'payment-slips'
+        // Upload to Supabase Storage (payment-slips)
         try {
-          const uploadRes = await fetch(`${SUPABASE_STORAGE_URL}object/payment-slips/${fileName}`, {
+          const storageRes = await fetch(`${SUPABASE_BASE_URL}/storage/v1/object/payment-slips/${fileName}`, {
             method: "POST",
             headers: {
               "apikey": SUPABASE_ANON_KEY,
@@ -1462,243 +1635,372 @@
             },
             body: blob
           });
-          if (uploadRes.ok) {
-            publicSlipUrl = `${SUPABASE_STORAGE_URL}object/public/payment-slips/${fileName}`;
+          if (storageRes.ok) {
+            finalSlipUrl = `${SUPABASE_BASE_URL}/storage/v1/object/public/payment-slips/${fileName}`;
           }
-        } catch (_) {
-          // Retain compressed base64 DataURL in Dual-Mode localStorage
+        } catch (storageErr) {}
+
+        // Slip Verification API (configured in Admin)
+        let verifyResult = null;
+        let autoApproved = false;
+        const slipEndpoint = (db.workflow_rules.slip_api_endpoint || "").trim();
+        const slipApiKey = (db.workflow_rules.slip_api_key || "").trim();
+
+        if (slipEndpoint && slipApiKey) {
+          try {
+            const fd = new FormData();
+            fd.append("files", blob, fileName);
+            fd.append("amount", Number(bill.total_amount).toFixed(2));
+            const verifyRes = await fetch(slipEndpoint, {
+              method: "POST",
+              headers: {
+                "Authorization": `Bearer ${slipApiKey}`,
+                "x-authorization": slipApiKey
+              },
+              body: fd
+            });
+            if (verifyRes.ok) {
+              verifyResult = await verifyRes.json();
+              const verifiedAmount = Number(verifyResult?.data?.amount || verifyResult?.amount || 0);
+              if (verifiedAmount >= Number(bill.total_amount) && db.workflow_rules.rpa_auto_receipt) {
+                autoApproved = true;
+              }
+            }
+          } catch (apiErr) {
+            verifyResult = { status: "API_UNREACHABLE" };
+          }
         }
 
-        // Verify via Slip Verification API if configured in Admin
-        const verification = await verifySlipWithAPI(blob, activeLatestBill.total_amount);
-
-        let nextStatus = "SLIP_SUBMITTED";
-        let receiptNo = activeLatestBill.receipt_no || "";
-        let paidAt = activeLatestBill.paid_at || null;
-
-        if (verification.verified && state.rules.rpa_auto_receipt) {
-          nextStatus = "PAID";
-          receiptNo = `REC-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
-          paidAt = new Date().toISOString();
-        }
-
-        const updatedBill = {
-          ...activeLatestBill,
-          status: nextStatus,
-          slip_url: publicSlipUrl,
-          slip_verified_data: verification,
+        const updates = {
+          slip_url: finalSlipUrl,
+          slip_verify_data: verifyResult,
           reject_reason: "",
-          receipt_no: receiptNo,
-          paid_at: paidAt
+          status: autoApproved ? "PAID" : "SLIP_SUBMITTED",
+          receipt_no: autoApproved ? `REC-${bill.billing_month.replace("-", "")}-${bill.room_id}` : bill.receipt_no,
+          paid_at: autoApproved ? new Date().toISOString() : bill.paid_at
         };
 
-        state.bills = state.bills.map((b) => (b.bill_id === updatedBill.bill_id ? updatedBill : b));
-        localStorage.setItem(LS_KEYS.BILLS, JSON.stringify(state.bills));
+        // Update local & Supabase
+        const idx = db.bills.findIndex(b => b.id === bill.id);
+        if (idx !== -1) db.bills[idx] = { ...db.bills[idx], ...updates };
+        saveLocalCache();
 
         try {
-          await supabaseUpsert("bills", updatedBill, "bill_id");
-        } catch (_) {}
+          await sbFetch(`bills?id=eq.${encodeURIComponent(bill.id)}`, {
+            method: "PATCH",
+            body: JSON.stringify(updates)
+          });
+        } catch (e) {}
 
-        await writeAuditLog(
-          "TENANT_PORTAL",
-          nextStatus === "PAID" ? "RPA_AUTO_RECEIPT_ISSUED" : "SLIP_SUBMITTED",
-          state.currentRoomId,
-          `อัปโหลดสลิปสำหรับบิล ${updatedBill.bill_id} (${verification.message})`
-        );
-
-        feedback.textContent = nextStatus === "PAID"
-          ? `ชำระเงินสำเร็จและออกใบเสร็จรับเงินอัตโนมัติเลขที่ ${receiptNo} เรียบร้อยแล้ว`
-          : `ส่งสลิปเรียบร้อยแล้ว สถานะปัจจุบัน: รอตรวจสอบ (${verification.message})`;
-        feedback.classList.remove("hidden");
-        renderTenantDashboard();
+        statusEl.classList.add("hidden");
+        renderPortal();
       } catch (err) {
-        feedback.textContent = "เกิดข้อผิดพลาดในการประมวลผลภาพสลิป กรุณาลองใหม่อีกครั้ง";
-        feedback.classList.remove("hidden");
+        statusEl.textContent = "ไม่สามารถอัปโหลดไฟล์ได้ กรุณาลองใหม่อีกครั้ง";
       } finally {
         btn.disabled = false;
-        btn.textContent = "ส่งหลักฐานการโอนเงินและตรวจสอบสลิป";
       }
-    });
+    }
 
-    // -------------------------------------------------------------------------
-    // 8. Electronic Receipt Modal
-    // -------------------------------------------------------------------------
-    window.openReceiptModal = function(billId) {
-      const bill = state.bills.find((b) => b.bill_id === billId);
-      const room = state.rooms.find((r) => r.room_id === state.currentRoomId);
+    // History & E-Receipt
+    function renderBillingHistory(bills) {
+      const tbody = document.getElementById("historyTableBody");
+      if (!bills.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center">ไม่พบประวัติใบแจ้งหนี้</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = bills.map(b => `
+        <tr>
+          <td>${escapeHtml(b.id)}</td>
+          <td>${escapeHtml(b.billing_month)}</td>
+          <td class="text-right">${Number(b.water_units).toFixed(2)}</td>
+          <td class="text-right">${Number(b.electric_units).toFixed(2)}</td>
+          <td class="text-right">${formatCurrency(b.total_amount)}</td>
+          <td class="text-center">${getStatusBadge(b.status)}</td>
+          <td class="text-center">
+            ${b.status === "PAID"
+              ? `<button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.82rem;" onclick="openReceiptModal('${escapeHtml(b.id)}')">ใบเสร็จรับเงิน</button>`
+              : "-"}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openLatestReceipt() {
+      const id = document.getElementById("viewCurrentReceiptBtn").dataset.billId;
+      if (id) openReceiptModal(id);
+    }
+
+    function openReceiptModal(billId) {
+      const bill = db.bills.find(b => b.id === billId);
+      const room = db.rooms.find(r => r.id === currentRoomId);
       if (!bill || !room) return;
 
-      document.getElementById("rec-project-name").textContent = state.rules.project_name || "VoltFlow Residence";
-      document.getElementById("rec-no").textContent = bill.receipt_no || "-";
-      document.getElementById("rec-paid-date").textContent = bill.paid_at
-        ? new Date(bill.paid_at).toLocaleString("th-TH")
-        : "-";
-      document.getElementById("rec-room").textContent = `${room.room_id} (${room.building})`;
-      document.getElementById("rec-tenant").textContent = room.tenant_name || "-";
-      document.getElementById("rec-bill-id").textContent = bill.bill_id;
-      document.getElementById("rec-month").textContent = bill.billing_month;
-
-      const tbody = document.getElementById("rec-items-body");
-      tbody.innerHTML = `
-        <tr><td>ค่าเช่าห้องพักพื้นฐาน</td><td class="text-right">${formatCurrency(bill.base_rent)}</td></tr>
-        <tr><td>ค่าบริการส่วนกลาง</td><td class="text-right">${formatCurrency(bill.common_fee)}</td></tr>
-        <tr><td>ค่าน้ำประปา (${bill.prev_water} - ${bill.curr_water} = ${bill.water_units} หน่วย)</td><td class="text-right">${formatCurrency(bill.water_amount)}</td></tr>
-        <tr><td>ค่าไฟฟ้า (${bill.prev_elec} - ${bill.curr_elec} = ${bill.elec_units} หน่วย)</td><td class="text-right">${formatCurrency(bill.elec_amount)}</td></tr>
-        <tr><td>ค่าปรับชำระล่าช้า</td><td class="text-right">${formatCurrency(bill.late_fee)}</td></tr>
-        <tr class="total-row"><td>ยอดรับชำระสุทธิ</td><td class="text-right">${formatCurrency(bill.total_amount)}</td></tr>
+      document.getElementById("recProjectName").textContent = db.workflow_rules.project_name || "VoltFlow";
+      document.getElementById("recNumber").textContent = bill.receipt_no || `REC-${bill.id}`;
+      document.getElementById("recDate").textContent = `วันที่รับชำระ: ${bill.paid_at ? bill.paid_at.slice(0, 10) : "-"}`;
+      document.getElementById("recTenantMeta").innerHTML = `
+        <div><strong>ห้องพัก:</strong> ${escapeHtml(room.id)} (${escapeHtml(room.building)})</div>
+        <div><strong>ผู้ชำระเงิน:</strong> ${escapeHtml(room.tenant_name || "-")}</div>
+        <div><strong>รอบบิลประจำเดือน:</strong> ${escapeHtml(bill.billing_month)} (อ้างอิง ${escapeHtml(bill.id)})</div>
       `;
 
-      document.getElementById("receipt-modal").classList.add("open");
-    };
+      const items = [
+        { name: "ค่าเช่าห้องพักพื้นฐาน", detail: "รายเดือน", amt: bill.rent_amount },
+        { name: "ค่าบริการส่วนกลาง", detail: "รายเดือน", amt: bill.common_fee },
+        { name: "ค่าน้ำประปา", detail: `${bill.water_prev} - ${bill.water_curr} (${bill.water_units} หน่วย)`, amt: bill.water_amount },
+        { name: "ค่าไฟฟ้า", detail: `${bill.electric_prev} - ${bill.electric_curr} (${bill.electric_units} หน่วย)`, amt: bill.electric_amount }
+      ];
+      if (Number(bill.late_fee) > 0) {
+        items.push({ name: "ค่าปรับชำระล่าช้า", detail: "-", amt: bill.late_fee });
+      }
 
-    document.getElementById("btn-close-receipt").addEventListener("click", () => {
-      document.getElementById("receipt-modal").classList.remove("open");
-    });
+      document.getElementById("recItemsBody").innerHTML = items.map(i => `
+        <tr>
+          <td>${i.name}</td>
+          <td class="text-right">${i.detail}</td>
+          <td class="text-right">${formatCurrency(i.amt)}</td>
+        </tr>
+      `).join("");
 
-    // -------------------------------------------------------------------------
-    // 9. Maintenance / Service Request Submission
-    // -------------------------------------------------------------------------
-    document.getElementById("service-request-form").addEventListener("submit", async (e) => {
+      document.getElementById("recTotalAmount").textContent = `${formatCurrency(bill.total_amount)} บาท`;
+      document.getElementById("receiptModal").classList.add("open");
+    }
+
+    function closeReceiptModal() {
+      document.getElementById("receiptModal").classList.remove("open");
+    }
+
+    // Maintenance Requests
+    async function submitMaintenance(e) {
       e.preventDefault();
-      if (!state.currentRoomId) return;
+      const category = document.getElementById("maintCategory").value;
+      const description = document.getElementById("maintDesc").value.trim();
+      if (!description) return;
 
-      const category = document.getElementById("req-category").value;
-      const description = document.getElementById("req-description").value.trim();
-
-      const newReq = {
-        request_id: `REQ-${Date.now().toString().slice(-6)}`,
-        room_id: state.currentRoomId,
+      const reqObj = {
+        id: `REQ-${Date.now().toString().slice(-6)}`,
+        room_id: currentRoomId,
         category,
         description,
         status: "PENDING",
+        admin_note: "",
         created_at: new Date().toISOString()
       };
 
-      state.requests.unshift(newReq);
-      localStorage.setItem(LS_KEYS.REQUESTS, JSON.stringify(state.requests));
+      db.maintenance_requests.unshift(reqObj);
+      saveLocalCache();
 
       try {
-        await supabaseUpsert("service_requests", newReq, "request_id");
-      } catch (_) {}
+        await sbFetch("maintenance_requests", {
+          method: "POST",
+          body: JSON.stringify(reqObj)
+        });
+      } catch (err) {}
 
-      await writeAuditLog("TENANT_PORTAL", "SERVICE_REQUEST_CREATED", state.currentRoomId, `แจ้งซ่อมหมวด ${category}`);
-      document.getElementById("req-description").value = "";
-      renderTenantDashboard();
-    });
+      document.getElementById("maintDesc").value = "";
+      renderMaintenanceList();
+    }
 
-    // -------------------------------------------------------------------------
-    // 10. Utility-Only AI Chatbot (Google AI Studio API Key from Admin Backend)
-    // -------------------------------------------------------------------------
-    function appendChatMessage(text, sender) {
-      const box = document.getElementById("chat-messages");
+    function renderMaintenanceList() {
+      const list = db.maintenance_requests.filter(m => m.room_id === currentRoomId);
+      const tbody = document.getElementById("maintTableBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center">ยังไม่มีรายการคำร้อง</td></tr>`;
+        return;
+      }
+
+      const statusMap = {
+        PENDING: `<span class="badge badge-unpaid">รอดำเนินการ</span>`,
+        IN_PROGRESS: `<span class="badge badge-pending">กำลังดำเนินการ</span>`,
+        COMPLETED: `<span class="badge badge-paid">เสร็จสิ้น</span>`
+      };
+
+      tbody.innerHTML = list.map(m => `
+        <tr>
+          <td>${(m.created_at || "").slice(0, 10)}</td>
+          <td>${escapeHtml(m.category)}</td>
+          <td>
+            <div>${escapeHtml(m.description)}</div>
+            ${m.admin_note ? `<div style="font-size:0.82rem; color:var(--text-muted);">หมายเหตุ: ${escapeHtml(m.admin_note)}</div>` : ""}
+          </td>
+          <td>${statusMap[m.status] || escapeHtml(m.status)}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Utility AI Chatbot (Google AI Studio Gemini API configured in Admin)
+    function sendQuickChat(text) {
+      document.getElementById("chatInput").value = text;
+      handleChatSubmit(new Event("submit"));
+    }
+
+    async function callGeminiModel(modelName, apiKey, systemInstruction, question) {
+      return await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: "user", parts: [{ text: question }] }]
+          })
+        }
+      );
+    }
+
+    async function getCandidateModels(apiKey) {
+      const defaults = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return defaults;
+        const json = await res.json();
+        const models = Array.isArray(json.models) ? json.models : [];
+        const available = models
+          .filter(m =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes("generateContent") &&
+            /gemini-/i.test(m.name) &&
+            !/embedding|imagen|veo|aqa/i.test(m.name)
+          )
+          .map(m => m.name.replace(/^models\//, ""));
+        const merged = [...defaults];
+        for (const m of available) {
+          if (!merged.includes(m)) merged.push(m);
+        }
+        return merged;
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("chatSendBtn");
+      const question = input.value.trim();
+      if (!question) return;
+
+      appendChatMessage("user", question);
+      input.value = "";
+      sendBtn.disabled = true;
+
+      loadLocalCache();
+      try {
+        const latestRules = await sbFetch("workflow_rules?select=*&id=eq.1");
+        if (Array.isArray(latestRules) && latestRules.length > 0) {
+          db.workflow_rules = { ...db.workflow_rules, ...latestRules[0] };
+          saveLocalCache();
+        }
+      } catch (syncErr) {}
+
+      const apiKey = String(db.workflow_rules.gemini_api_key || "").trim().replace(/^["']|["']$/g, "");
+      if (!apiKey) {
+        appendChatMessage("bot", "ระบบผู้ช่วยอัตโนมัติยังไม่ได้กำหนดคีย์ API กรุณาติดต่อผู้ดูแลระบบ");
+        sendBtn.disabled = false;
+        return;
+      }
+
+      const room = db.rooms.find(r => r.id === currentRoomId);
+      const roomBills = db.bills
+        .filter(b => b.room_id === currentRoomId)
+        .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
+
+      const contextData = {
+        room_id: room.id,
+        building: room.building,
+        tariff: {
+          water_rate_per_unit: db.workflow_rules.water_rate,
+          water_minimum_charge: db.workflow_rules.water_min_charge,
+          electric_rate_per_unit: db.workflow_rules.electric_rate
+        },
+        bills_history: roomBills.map(b => ({
+          month: b.billing_month,
+          water_prev: b.water_prev,
+          water_curr: b.water_curr,
+          water_units: b.water_units,
+          water_amount: b.water_amount,
+          electric_prev: b.electric_prev,
+          electric_curr: b.electric_curr,
+          electric_units: b.electric_units,
+          electric_amount: b.electric_amount,
+          rent_amount: b.rent_amount,
+          common_fee: b.common_fee,
+          late_fee: b.late_fee,
+          total_amount: b.total_amount,
+          status: b.status,
+          due_date: b.due_date
+        }))
+      };
+
+      const systemInstruction = [
+        "คุณคือผู้ช่วยอัตโนมัติด้านข้อมูลค่าน้ำประปา ค่าไฟฟ้า และใบแจ้งหนี้ของหอพัก",
+        "กฎข้อบังคับ:",
+        "1. ตอบคำถามเฉพาะเรื่องค่าน้ำ ค่าไฟฟ้า เลขมิเตอร์ อัตราค่าบริการ การเปรียบเทียบการใช้งานระหว่างเดือน และยอดใบแจ้งหนี้ของห้องพักนี้เท่านั้น",
+        "2. หากผู้ใช้ถามเรื่องอื่นที่ไม่เกี่ยวข้อง ให้ปฏิเสธอย่างสุภาพและแจ้งขอบเขตการให้บริการ",
+        "3. ใช้ภาษาไทยแบบทางการ กระชับ ชัดเจน และห้ามใช้อีโมจิโดยเด็ดขาด",
+        `ข้อมูลของห้องพักปัจจุบัน: ${JSON.stringify(contextData)}`
+      ].join("\n");
+
+      try {
+        const candidateModels = await getCandidateModels(apiKey);
+        let response = null;
+        let data = {};
+
+        for (const modelName of candidateModels) {
+          response = await callGeminiModel(modelName, apiKey, systemInstruction, question);
+          data = await response.json().catch(() => ({}));
+          if (response.ok) break;
+          if (response.status === 400 || response.status === 403) break;
+        }
+
+        if (!response || !response.ok) {
+          const apiErrMsg = data?.error?.message || `HTTP ${response ? response.status : "ERROR"}`;
+          if (response && (response.status === 400 || response.status === 403)) {
+            appendChatMessage("bot", `ไม่สามารถยืนยันตัวตนกับ Google AI Studio API ได้ (${apiErrMsg}) กรุณาตรวจสอบความถูกต้องของ API Key ในระบบผู้ดูแล`);
+          } else if (response && (response.status === 503 || response.status === 429)) {
+            appendChatMessage("bot", `ขณะนี้เซิร์ฟเวอร์ AI มีผู้ใช้งานหนาแน่นชั่วคราว (${apiErrMsg}) กรุณาส่งคำถามใหม่อีกครั้งในอีกสักครู่`);
+          } else {
+            appendChatMessage("bot", `เกิดข้อผิดพลาดในการเชื่อมต่อบริการผู้ช่วยอัตโนมัติ: ${apiErrMsg}`);
+          }
+          return;
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "ไม่สามารถประมวลผลคำตอบได้ในขณะนี้";
+        appendChatMessage("bot", reply);
+      } catch (err) {
+        appendChatMessage("bot", "เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function appendChatMessage(role, text) {
+      const box = document.getElementById("chatMessages");
       const div = document.createElement("div");
-      div.className = `chat-msg ${sender}`;
+      div.className = `chat-msg ${role}`;
       div.textContent = text;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
 
-    document.getElementById("chat-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("chat-input");
-      const question = input.value.trim();
-      if (!question || !state.currentRoomId) return;
+    // Helpers
+    function formatCurrency(val) {
+      return Number(val || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
-      appendChatMessage(question, "user");
-      input.value = "";
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-      const geminiKey = (state.rules.gemini_api_key || "").trim();
-      const roomBills = state.bills
-        .filter((b) => b.room_id === state.currentRoomId)
-        .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
-
-      if (!geminiKey) {
-        appendChatMessage(
-          "ระบบยังไม่ได้กำหนดค่า Google AI Studio API Key ในหน้าศูนย์ควบคุมผู้ดูแลระบบ (Admin Phase 2) กรุณาติดต่อผู้ดูแลอาคารเพื่อเปิดใช้งานผู้ช่วยอัจฉริยะ",
-          "bot"
-        );
-        return;
-      }
-
-      const sendBtn = document.getElementById("btn-chat-send");
-      sendBtn.disabled = true;
-      sendBtn.textContent = "กำลังประมวลผล...";
-
-      const contextSummary = roomBills.map((b) => ({
-        month: b.billing_month,
-        water_prev: b.prev_water,
-        water_curr: b.curr_water,
-        water_units: b.water_units,
-        water_amount: b.water_amount,
-        elec_prev: b.prev_elec,
-        elec_curr: b.curr_elec,
-        elec_units: b.elec_units,
-        elec_amount: b.elec_amount,
-        total_bill: b.total_amount,
-        status: b.status
-      }));
-
-      const systemInstruction = `คุณคือผู้ช่วยวิเคราะห์ค่าน้ำประปาและค่าไฟฟ้าของระบบหอพัก VoltFlow
-กฎข้อบังคับเคร่งครัด:
-1. ตอบคำถามเฉพาะเรื่องค่าน้ำประปา ค่าไฟฟ้า เลขมิเตอร์ หน่วยการใช้ และเปรียบเทียบค่าใช้จ่ายรายเดือนของห้อง ${state.currentRoomId} เท่านั้น
-2. หากผู้ถามถามเรื่องอื่นที่ไม่เกี่ยวกับค่าน้ำ ค่าไฟ หรือบิลหอพัก ให้ปฏิเสธอย่างสุภาพว่าคุณสามารถให้ข้อมูลได้เฉพาะเรื่องค่าน้ำและค่าไฟเท่านั้น
-3. ใช้ภาษาไทยแบบทางการ กระชับ ชัดเจน และห้ามใช้อีโมจิโดยเด็ดขาด
-4. ข้อมูลบิลย้อนหลังของห้อง ${state.currentRoomId}: ${JSON.stringify(contextSummary)}
-อัตราปัจจุบัน: ค่าน้ำ ${state.rules.water_rate} บาท/หน่วย (ขั้นต่ำ ${state.rules.water_min_charge} บาท), ค่าไฟ ${state.rules.elec_rate} บาท/หน่วย`;
-
-      try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents: [{ role: "user", parts: [{ text: question }] }],
-            generationConfig: { temperature: 0.2 }
-          })
-        });
-
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data?.error?.message || "API Error");
-        }
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "ไม่สามารถประมวลผลคำตอบได้ในขณะนี้";
-        appendChatMessage(reply, "bot");
-      } catch (err) {
-        appendChatMessage("เกิดข้อผิดพลาดในการเชื่อมต่อ Google AI Studio API กรุณาตรวจสอบความถูกต้องของ API Key ในระบบผู้ดูแล", "bot");
-      } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = "ส่งคำถาม";
-      }
-    });
-
-    // -------------------------------------------------------------------------
-    // 11. UI Event Listeners & Initialization
-    // -------------------------------------------------------------------------
-    document.querySelectorAll(".nav-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-        tab.classList.add("active");
-        document.getElementById(tab.dataset.tab).classList.add("active");
-      });
-    });
-
-    document.getElementById("theme-select").addEventListener("change", (e) => {
-      applyTheme(e.target.value);
-    });
-
-    document.getElementById("btn-refresh").addEventListener("click", () => {
-      syncAllData();
-    });
-
-    document.getElementById("slide-prev").addEventListener("click", () => goToSlide(state.slideIndex - 1));
-    document.getElementById("slide-next").addEventListener("click", () => goToSlide(state.slideIndex + 1));
-
-    (async function initTenantPortal() {
-      applyTheme(localStorage.getItem(LS_KEYS.THEME) || "light");
+    // Boot
+    (async function init() {
+      setTheme(localStorage.getItem("voltflow_theme") || "system");
       await syncAllData();
-      checkAuthentication();
+      checkAutoLogin();
     })();
   </script>
 </body>
