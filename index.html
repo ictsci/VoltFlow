@@ -1061,6 +1061,7 @@
         <div class="brand-pill-back">
           <span class="brand-title" id="topProjectName">VoltFlow</span>
           <span class="status-micro-badge">RESIDENT</span>
+          <span class="status-micro-badge hidden" id="topRoomBadge"></span>
         </div>
       </div>
       <div class="topbar-actions">
@@ -1069,7 +1070,7 @@
           <button type="button" class="theme-btn" data-theme-val="dark" onclick="setTheme('dark')">มืด</button>
           <button type="button" class="theme-btn" data-theme-val="system" onclick="setTheme('system')">ตามระบบ</button>
         </div>
-        <button type="button" class="btn btn-top" onclick="syncAllData(true)">รีเฟรช</button>
+        <button type="button" class="btn btn-top" onclick="manualRefreshTenant()">รีเฟรช</button>
         <button type="button" class="btn btn-top hidden" id="logoutBtn" onclick="logoutTenant()">ออกจากระบบ</button>
       </div>
     </div>
@@ -1125,7 +1126,7 @@
           <button type="button" class="sticky-link" data-tab-target="tabMaintenance" onclick="navigateSection('tabMaintenance')">แจ้งซ่อมและคำร้อง</button>
           <button type="button" class="sticky-link" data-tab-target="tabChatbot" onclick="navigateSection('tabChatbot')">สอบถามค่าน้ำ-ค่าไฟ</button>
         </div>
-        <button type="button" class="sticky-action-icon" onclick="syncAllData(true)" title="อัปเดตข้อมูลล่าสุด" aria-label="อัปเดตข้อมูลล่าสุด">&#8635;</button>
+        <button type="button" class="sticky-action-icon" onclick="manualRefreshTenant()" title="อัปเดตข้อมูลล่าสุด" aria-label="อัปเดตข้อมูลล่าสุด">&#8635;</button>
       </div>
     </div>
 
@@ -1628,6 +1629,7 @@
         saveLocalCache();
       }
       renderPortal();
+      return successCount > 0;
     }
 
     window.addEventListener("storage", (e) => {
@@ -1647,12 +1649,12 @@
       if (token) {
         try {
           const decoded = atob(token).split(":");
-          if (decoded.length === 2 && authenticateRoom(decoded[0], decoded[1])) return;
+          if (decoded.length === 2 && authenticateRoom(decoded[0], decoded[1])) { cleanUrlParams(); return; }
         } catch (e) {}
       }
 
       if (qRoom && qPin) {
-        if (authenticateRoom(qRoom.trim(), qPin.trim())) return;
+        if (authenticateRoom(qRoom.trim(), qPin.trim())) { cleanUrlParams(); return; }
       }
 
       const savedRoom = sessionStorage.getItem("voltflow_tenant_room");
@@ -1665,6 +1667,10 @@
     function authenticateRoom(roomId, pin) {
       const room = db.rooms.find(r => r.id.toLowerCase() === roomId.toLowerCase() && String(r.pin) === String(pin));
       if (room) {
+        if (lastChatRoomId !== room.id) {
+          resetChatWindow();
+          lastChatRoomId = room.id;
+        }
         currentRoomId = room.id;
         sessionStorage.setItem("voltflow_tenant_room", room.id);
         showPortal();
@@ -1690,7 +1696,13 @@
 
     function logoutTenant() {
       currentRoomId = null;
+      lastChatRoomId = null;
       sessionStorage.removeItem("voltflow_tenant_room");
+      resetChatWindow();
+      clearTenantForms();
+      closeReceiptModal();
+      document.getElementById("topRoomBadge").classList.add("hidden");
+      document.getElementById("heroRoomInfo").textContent = "";
       document.getElementById("portalView").classList.add("hidden");
       document.getElementById("logoutBtn").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
@@ -1772,6 +1784,101 @@
       if (target) target.scrollIntoView({ behavior: "smooth" });
     }
 
+    // Session helpers (account isolation, live tariff calculation, user feedback)
+    let lastChatRoomId = null;
+    let chatSession = 0;
+    let tenantToastTimer = null;
+
+    function cleanUrlParams() {
+      try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+    }
+
+    function clearTenantForms() {
+      document.querySelectorAll("#portalView input, #portalView textarea, #loginView input").forEach(el => {
+        if (el.type === "checkbox" || el.type === "radio") el.checked = false;
+        else el.value = "";
+      });
+    }
+
+    function resetChatWindow() {
+      chatSession++;
+      hideTypingIndicator();
+      const box = document.getElementById("chatMessages");
+      if (box) {
+        box.innerHTML = `<div class="chat-msg bot">สวัสดีครับ สามารถสอบถามข้อมูลค่าน้ำประปา ค่าไฟฟ้า เลขมิเตอร์ หรือเปรียบเทียบยอดการใช้งานย้อนหลังของห้องพักได้ทันที</div>`;
+      }
+      const input = document.getElementById("chatInput");
+      if (input) input.value = "";
+      const btn = document.getElementById("chatSendBtn");
+      if (btn) btn.disabled = false;
+    }
+
+    function showTenantToast(msg) {
+      let el = document.getElementById("tenantToast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "tenantToast";
+        el.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;padding:10px 22px;border-radius:999px;background:#ffffff;color:#0a0a0a;font-size:0.86rem;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,0.35);pointer-events:none;";
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(tenantToastTimer);
+      tenantToastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    async function manualRefreshTenant() {
+      showTenantToast("กำลังรีเฟรชข้อมูล...");
+      const ok = await syncAllData(false);
+      showTenantToast(ok ? "รีเฟรชข้อมูลล่าสุดแล้ว" : "ไม่สามารถรีเฟรชข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+    }
+
+    // Live billing: unpaid bills are recalculated from current tariff settings and due date.
+    // Paid / slip-submitted bills keep their stored amounts so receipts never change.
+    function calcBillLive(bill) {
+      const stored = {
+        water_amount: Number(bill.water_amount || 0),
+        electric_amount: Number(bill.electric_amount || 0),
+        late_fee: Number(bill.late_fee || 0),
+        total_amount: Number(bill.total_amount || 0),
+        water_min_applied: false
+      };
+      if (bill.status !== "UNPAID" && bill.status !== "OVERDUE") return stored;
+
+      const r = db.workflow_rules || {};
+      const wRate = Number(r.water_rate || 0);
+      const wMin = Number(r.water_min_charge || 0);
+      const eRate = Number(r.electric_rate || 0);
+      const lateRate = Number(r.late_fee_per_day || 0);
+
+      const wUnits = Math.max(0, Number(bill.water_units || 0));
+      const eUnits = Math.max(0, Number(bill.electric_units || 0));
+      const waterRaw = wUnits * wRate;
+      const waterAmount = Number((wUnits > 0 ? Math.max(waterRaw, wMin) : wMin).toFixed(2));
+      const electricAmount = Number((eUnits * eRate).toFixed(2));
+
+      let lateFee = Number(bill.late_fee || 0);
+      if (bill.due_date) {
+        const due = new Date(`${bill.due_date}T00:00:00`);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const days = Math.floor((today - due) / 86400000);
+        lateFee = days > 0 ? Number((days * lateRate).toFixed(2)) : 0;
+      }
+
+      const rent = Number(bill.rent_amount || 0);
+      const common = Number(bill.common_fee || 0);
+      const total = Number((rent + common + waterAmount + electricAmount + lateFee).toFixed(2));
+
+      return {
+        water_amount: waterAmount,
+        electric_amount: electricAmount,
+        late_fee: lateFee,
+        total_amount: total,
+        water_min_applied: wUnits === 0 || waterRaw < wMin
+      };
+    }
+
     // Main Render
     function renderPortal() {
       const projectName = db.workflow_rules.project_name || "VoltFlow";
@@ -1786,7 +1893,10 @@
       if (!room) return;
 
       document.getElementById("heroTitle").textContent = projectName;
-      document.getElementById("heroRoomInfo").textContent = `ห้อง ${room.id} (${room.building}) | ${room.tenant_name || "ผู้พักอาศัย"}`;
+      document.getElementById("heroRoomInfo").textContent = `ห้อง ${room.id} (${room.building}) | ผู้เช่า: ${room.tenant_name || "ผู้พักอาศัย"}`;
+      const topRoomBadge = document.getElementById("topRoomBadge");
+      topRoomBadge.textContent = `ห้อง ${room.id} | ${room.tenant_name || "ผู้พักอาศัย"}`;
+      topRoomBadge.classList.remove("hidden");
       renderBannerSlider();
 
       const roomBills = db.bills
@@ -1794,7 +1904,7 @@
         .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
 
       renderLatestInvoice(roomBills[0]);
-      renderBillingHistory(roomBills);
+      renderBillingHistory(roomBills.map(b => ({ ...b, ...calcBillLive(b) })));
       renderMaintenanceList();
     }
 
@@ -1832,9 +1942,8 @@
       }
 
       const minCharge = Number(db.workflow_rules.water_min_charge || 0);
-      const waterRate = Number(db.workflow_rules.water_rate || 0);
-      const calcWater = Number(bill.water_units) * waterRate;
-      const isMinApplied = Number(bill.water_amount) > calcWater && Number(bill.water_amount) === minCharge;
+      const live = calcBillLive(bill);
+      const isMinApplied = live.water_min_applied;
 
       const rows = [
         {
@@ -1850,20 +1959,20 @@
         {
           name: isMinApplied ? `ค่าน้ำประปา (คิดอัตราขั้นต่ำ ${minCharge.toFixed(2)} บาท)` : "ค่าน้ำประปา",
           detail: `มิเตอร์ ${bill.water_prev} - ${bill.water_curr} (${bill.water_units} หน่วย)`,
-          amount: Number(bill.water_amount)
+          amount: live.water_amount
         },
         {
           name: "ค่าไฟฟ้า",
           detail: `มิเตอร์ ${bill.electric_prev} - ${bill.electric_curr} (${bill.electric_units} หน่วย)`,
-          amount: Number(bill.electric_amount)
+          amount: live.electric_amount
         }
       ];
 
-      if (Number(bill.late_fee) > 0) {
+      if (live.late_fee > 0) {
         rows.push({
           name: "ค่าปรับชำระล่าช้า",
           detail: "เกินกำหนดชำระ",
-          amount: Number(bill.late_fee)
+          amount: live.late_fee
         });
       }
 
@@ -1876,7 +1985,7 @@
       `).join("");
 
       document.getElementById("invDueDateText").textContent = `ครบกำหนดชำระ: ${bill.due_date}`;
-      document.getElementById("invTotalAmount").textContent = `${formatCurrency(bill.total_amount)} บาท`;
+      document.getElementById("invTotalAmount").textContent = `${formatCurrency(live.total_amount)} บาท`;
 
       const payAction = document.getElementById("paymentActionSection");
       const payDone = document.getElementById("paymentCompletedSection");
@@ -1885,7 +1994,7 @@
       if (bill.status === "UNPAID" || bill.status === "OVERDUE") {
         payAction.classList.remove("hidden");
         payDone.classList.add("hidden");
-        renderPromptPayQR(db.workflow_rules.promptpay_id, Number(bill.total_amount));
+        renderPromptPayQR(db.workflow_rules.promptpay_id, Number(live.total_amount));
       } else {
         payAction.classList.add("hidden");
         payDone.classList.remove("hidden");
@@ -2255,8 +2364,13 @@
       const roomBills = db.bills
         .filter(b => b.room_id === currentRoomId)
         .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
-      const bill = roomBills[0];
-      if (!bill) return;
+      const openBill = roomBills.find(b => b.status === "UNPAID" || b.status === "OVERDUE");
+      if (!openBill) {
+        statusEl.textContent = "ไม่มีใบแจ้งหนี้ที่รอชำระในขณะนี้";
+        statusEl.classList.remove("hidden");
+        return;
+      }
+      const bill = { ...openBill, ...calcBillLive(openBill) };
 
       btn.disabled = true;
       statusEl.textContent = "กำลังประมวลผลและอัปโหลดหลักฐานการโอนเงิน...";
@@ -2316,6 +2430,10 @@
         }
 
         const updates = {
+          water_amount: bill.water_amount,
+          electric_amount: bill.electric_amount,
+          late_fee: bill.late_fee,
+          total_amount: bill.total_amount,
           slip_url: finalSlipUrl,
           slip_verify_data: verifyResult,
           reject_reason: "",
@@ -2488,7 +2606,7 @@
     }
 
     async function getCandidateModels(apiKey) {
-      const defaults = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+      const defaults = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
         if (!res.ok) return defaults;
@@ -2499,14 +2617,14 @@
             Array.isArray(m.supportedGenerationMethods) &&
             m.supportedGenerationMethods.includes("generateContent") &&
             /gemini-/i.test(m.name) &&
-            !/embedding|imagen|veo|aqa/i.test(m.name)
+            !/embedding|imagen|veo|aqa|tts|audio|live|image|robotics|computer-use|learnlm|gemma|native/i.test(m.name)
           )
           .map(m => m.name.replace(/^models\//, ""));
-        const merged = [...defaults];
+        const merged = defaults.filter(d => available.includes(d));
         for (const m of available) {
-          if (!merged.includes(m)) merged.push(m);
+          if (!merged.includes(m) && /flash/i.test(m)) merged.push(m);
         }
-        return merged;
+        return merged.length ? merged : defaults;
       } catch (e) {
         return defaults;
       }
@@ -2514,6 +2632,14 @@
 
     async function handleChatSubmit(e) {
       e.preventDefault();
+      // Replies that arrive after logout or an account switch are discarded
+      const sessionAtSend = chatSession;
+      const appendChatMessage = (role, text) => {
+        if (sessionAtSend === chatSession) {
+          hideTypingIndicator();
+          appendChatMessageRaw(role, text);
+        }
+      };
       const input = document.getElementById("chatInput");
       const sendBtn = document.getElementById("chatSendBtn");
       const question = input.value.trim();
@@ -2522,6 +2648,7 @@
       appendChatMessage("user", question);
       input.value = "";
       sendBtn.disabled = true;
+      showTypingIndicator();
 
       loadLocalCache();
       try {
@@ -2541,8 +2668,14 @@
       }
 
       const room = db.rooms.find(r => r.id === currentRoomId);
+      if (!room) {
+        appendChatMessage("bot", "กรุณาเข้าสู่ระบบอีกครั้งเพื่อสอบถามข้อมูลห้องพัก");
+        sendBtn.disabled = false;
+        return;
+      }
       const roomBills = db.bills
         .filter(b => b.room_id === currentRoomId)
+        .map(b => ({ ...b, ...calcBillLive(b) }))
         .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
 
       const contextData = {
@@ -2590,7 +2723,9 @@
           response = await callGeminiModel(modelName, apiKey, systemInstruction, question);
           data = await response.json().catch(() => ({}));
           if (response.ok) break;
-          if (response.status === 400 || response.status === 403) break;
+          const errText = String(data?.error?.message || "");
+          const isKeyError = response.status === 403 || (response.status === 400 && /api key|API_KEY|key not valid/i.test(errText));
+          if (isKeyError) break;
         }
 
         if (!response || !response.ok) {
@@ -2610,11 +2745,40 @@
       } catch (err) {
         appendChatMessage("bot", "เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง");
       } finally {
+        hideTypingIndicator();
         sendBtn.disabled = false;
       }
     }
 
-    function appendChatMessage(role, text) {
+    // Typing indicator (three animated dots) shown while the AI is preparing a reply
+    function ensureTypingStyle() {
+      if (document.getElementById("chatTypingStyle")) return;
+      const st = document.createElement("style");
+      st.id = "chatTypingStyle";
+      st.textContent = ".chat-typing span{display:inline-block;width:7px;height:7px;margin:0 3px;border-radius:50%;background:currentColor;opacity:.35;animation:chatDot 1.2s infinite ease-in-out}.chat-typing span:nth-child(2){animation-delay:.2s}.chat-typing span:nth-child(3){animation-delay:.4s}@keyframes chatDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}";
+      document.head.appendChild(st);
+    }
+
+    function showTypingIndicator() {
+      ensureTypingStyle();
+      hideTypingIndicator();
+      const box = document.getElementById("chatMessages");
+      if (!box) return;
+      const div = document.createElement("div");
+      div.id = "chatTypingIndicator";
+      div.className = "chat-msg bot chat-typing";
+      div.setAttribute("aria-label", "กำลังพิมพ์คำตอบ");
+      div.innerHTML = "<span></span><span></span><span></span>";
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function hideTypingIndicator() {
+      const el = document.getElementById("chatTypingIndicator");
+      if (el) el.remove();
+    }
+
+    function appendChatMessageRaw(role, text) {
       const box = document.getElementById("chatMessages");
       const div = document.createElement("div");
       div.className = `chat-msg ${role}`;
