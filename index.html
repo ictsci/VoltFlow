@@ -1,205 +1,269 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="light">
+<html lang="th" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>พอร์ทัลผู้เช่า | VoltFlow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --forest-deep: #0F1F17;
-      --forest-primary: #1E3A2E;
-      --forest-moss: #3E5A3F;
-      --sage-muted: #6B7F67;
-      --sage-light: #C7CBB8;
-      --olive-charcoal: #3D4337;
+      --bg-page: #0a0a0a;
+      --bg-elevated: #121212;
+      --bg-card: rgba(18, 18, 18, 0.92);
+      --bg-subtle: #181818;
+      --bg-glass: rgba(0, 0, 0, 0.58);
+      --text-primary: #ffffff;
+      --text-secondary: #d4d7dc;
+      --text-muted: #9aa0a6;
+      --border-color: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --accent-lime: #d7f36a;
+      --pill-white-bg: #ffffff;
+      --pill-white-text: #0a0a0a;
+      --scanline-color: rgba(255, 255, 255, 0.038);
 
-      --bg-page: #F4F5F0;
-      --bg-card: #FFFFFF;
-      --bg-subtle: #EAECE4;
-      --text-primary: #0F1F17;
-      --text-secondary: #3D4337;
-      --text-muted: #6B7F67;
-      --border-color: #C7CBB8;
-      --accent-bg: #1E3A2E;
-      --accent-hover: #0F1F17;
-      --accent-text: #FFFFFF;
-      --badge-paid-bg: #E3EDE5;
-      --badge-paid-text: #1E3A2E;
-      --badge-unpaid-bg: #F3EFE2;
-      --badge-unpaid-text: #5C4918;
-      --badge-overdue-bg: #F5E2E2;
-      --badge-overdue-text: #7A1C1C;
-      --badge-pending-bg: #E4ECE9;
-      --badge-pending-text: #3E5A3F;
-      --shadow-sm: 0 2px 8px rgba(15, 31, 23, 0.06);
-      --shadow-md: 0 8px 24px rgba(15, 31, 23, 0.10);
+      --badge-paid-bg: rgba(215, 243, 106, 0.14);
+      --badge-paid-text: #d7f36a;
+      --badge-unpaid-bg: rgba(255, 255, 255, 0.10);
+      --badge-unpaid-text: #ffffff;
+      --badge-overdue-bg: rgba(239, 68, 68, 0.18);
+      --badge-overdue-text: #fca5a5;
+      --badge-pending-bg: rgba(154, 160, 166, 0.16);
+      --badge-pending-text: #d4d7dc;
+      --shadow-md: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    [data-theme="dark"] {
-      --bg-page: #0F1F17;
-      --bg-card: #1E3A2E;
-      --bg-subtle: #162C22;
-      --text-primary: #F2F4EE;
-      --text-secondary: #C7CBB8;
-      --text-muted: #98A894;
-      --border-color: #3D4337;
-      --accent-bg: #3E5A3F;
-      --accent-hover: #6B7F67;
-      --accent-text: #FFFFFF;
-      --badge-paid-bg: #274939;
-      --badge-paid-text: #C7CBB8;
-      --badge-unpaid-bg: #3D3824;
-      --badge-unpaid-text: #E6D6A8;
-      --badge-overdue-bg: #4A2323;
-      --badge-overdue-text: #F2B8B8;
-      --badge-pending-bg: #2A4638;
-      --badge-pending-text: #C7CBB8;
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    [data-theme="light"] {
+      --bg-page: #f5f5f7;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #ebebef;
+      --bg-glass: rgba(10, 10, 10, 0.72);
+      --text-primary: #0a0a0a;
+      --text-secondary: #2c2f33;
+      --text-muted: #5f6368;
+      --border-color: rgba(10, 10, 10, 0.14);
+      --border-strong: rgba(10, 10, 10, 0.28);
+      --accent-lime: #5a7800;
+      --pill-white-bg: #0a0a0a;
+      --pill-white-text: #ffffff;
+      --scanline-color: rgba(0, 0, 0, 0.025);
+
+      --badge-paid-bg: #e7f4d2;
+      --badge-paid-text: #324700;
+      --badge-unpaid-bg: #eceef2;
+      --badge-unpaid-text: #1f2328;
+      --badge-overdue-bg: #fee2e2;
+      --badge-overdue-text: #991b1b;
+      --badge-pending-bg: #e5e7eb;
+      --badge-pending-text: #374151;
+      --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.08);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
       background-color: var(--bg-page);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        var(--scanline-color) 0px,
+        var(--scanline-color) 1px,
+        transparent 1px,
+        transparent 4px
+      );
       color: var(--text-primary);
-      line-height: 1.6;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    /* Header & Banner Slider */
+    /* Slim Top Overlay Bar */
     .topbar {
-      background-color: var(--forest-deep);
-      color: #FFFFFF;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
       padding: 14px 24px;
-      border-bottom: 1px solid var(--olive-charcoal);
+      background: linear-gradient(180deg, rgba(10, 10, 10, 0.88) 0%, rgba(10, 10, 10, 0) 100%);
+      pointer-events: none;
     }
 
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1360px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
+      pointer-events: auto;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-pill-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(10, 10, 10, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-family: 'Silkscreen', 'IBM Plex Sans Thai', monospace;
+      font-size: 0.92rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #FFFFFF;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .status-micro-badge {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      background: rgba(10, 10, 10, 0.55);
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .theme-group {
       display: inline-flex;
-      background: var(--forest-primary);
-      border: 1px solid var(--olive-charcoal);
-      border-radius: 8px;
-      overflow: hidden;
+      background: rgba(10, 10, 10, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 3px;
     }
 
     .theme-btn {
       background: transparent;
-      color: var(--sage-light);
+      color: #9aa0a6;
       border: none;
-      padding: 6px 12px;
-      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .theme-btn.active {
-      background: var(--forest-moss);
-      color: #FFFFFF;
-      font-weight: 600;
+      background: #ffffff;
+      color: #0a0a0a;
+      font-weight: 700;
     }
 
+    /* Pill Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 500;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: all 0.15s ease;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .btn-primary {
-      background-color: var(--accent-bg);
-      color: var(--accent-text);
+      background-color: var(--pill-white-bg);
+      color: var(--pill-white-text);
+      font-weight: 700;
     }
 
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.9;
     }
 
     .btn-outline {
-      background-color: transparent;
-      border-color: var(--border-color);
+      background-color: var(--bg-elevated);
+      border-color: var(--border-strong);
       color: var(--text-primary);
     }
 
-    .btn-outline:hover {
-      background-color: var(--bg-subtle);
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
     }
 
     .btn-top {
-      background-color: var(--forest-primary);
-      border-color: var(--olive-charcoal);
-      color: #FFFFFF;
-      padding: 6px 12px;
-      font-size: 0.82rem;
+      background: rgba(10, 10, 10, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 7px 14px;
+      font-size: 0.78rem;
     }
 
     .btn-top:hover {
-      background-color: var(--forest-moss);
+      border-color: #d7f36a;
+      color: #d7f36a;
     }
 
-    /* Hero Banner Carousel */
+    /* Full-Viewport Illustrated Hero Stage */
     .hero-wrapper {
       position: relative;
       width: 100%;
-      height: 260px;
-      border-radius: 14px;
+      height: 82vh;
+      min-height: 540px;
+      max-height: 840px;
       overflow: hidden;
-      margin-bottom: 24px;
-      background-color: var(--forest-primary);
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--border-color);
+      background-color: #0a0a0a;
+      border-bottom: 1px solid var(--border-color);
     }
 
     .slides-track {
       display: flex;
       width: 100%;
       height: 100%;
-      transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .slide-item {
@@ -208,129 +272,289 @@
       position: relative;
       background-size: cover;
       background-position: center;
+      filter: saturate(1.1) contrast(1.05);
     }
 
     .hero-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgba(15, 31, 23, 0.88) 0%, rgba(15, 31, 23, 0.45) 60%, rgba(15, 31, 23, 0.25) 100%);
+      background: radial-gradient(circle at 50% 45%, rgba(10, 10, 10, 0.42) 0%, rgba(10, 10, 10, 0.84) 85%, #0a0a0a 100%);
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-      padding: 28px 32px;
-      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 24px 64px;
+      z-index: 2;
+    }
+
+    .hero-signpost {
+      display: inline-block;
+      background: #ffffff;
+      color: #0a0a0a;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
     }
 
     .hero-overlay h1 {
-      color: #FFFFFF;
-      font-size: 1.75rem;
+      font-family: 'Silkscreen', 'IBM Plex Sans Thai', sans-serif;
+      color: #ffffff;
+      font-size: clamp(2.4rem, 7.5vw, 5.8rem);
       font-weight: 700;
-      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.02;
+      margin-bottom: 16px;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
+      max-width: 16ch;
     }
 
     .hero-room-meta {
-      color: var(--sage-light);
-      font-size: 0.95rem;
-      font-weight: 500;
+      color: #d4d7dc;
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      font-weight: 400;
+      margin-bottom: 28px;
+      max-width: 600px;
+    }
+
+    .hero-cta-pill {
+      background: #ffffff;
+      color: #0a0a0a;
+      font-family: 'Silkscreen', 'IBM Plex Sans Thai', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .hero-cta-pill:hover {
+      background: #d7f36a;
+      transform: translateY(-2px);
     }
 
     .slider-arrow {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(15, 31, 23, 0.72);
-      color: #FFFFFF;
-      border: 1px solid rgba(199, 203, 184, 0.35);
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
+      background: rgba(10, 10, 10, 0.65);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 3;
+      z-index: 4;
+      transition: border-color 0.15s ease, color 0.15s ease;
     }
 
     .slider-arrow:hover {
-      background: var(--forest-moss);
+      border-color: #d7f36a;
+      color: #d7f36a;
     }
 
-    .slider-prev { left: 14px; }
-    .slider-next { right: 14px; }
+    .slider-prev { left: 20px; }
+    .slider-next { right: 20px; }
 
     .slider-dots {
       position: absolute;
-      bottom: 14px;
-      right: 24px;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
-      gap: 6px;
-      z-index: 3;
+      gap: 8px;
+      z-index: 4;
     }
 
     .slider-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.4);
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
       border: none;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
 
     .slider-dot.active {
-      background: #FFFFFF;
-      width: 22px;
-      border-radius: 99px;
+      background: #d7f36a;
+      width: 26px;
     }
 
-    /* Login Card */
-    .login-box {
-      max-width: 420px;
-      margin: 48px auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 32px;
-      box-shadow: var(--shadow-md);
+    /* Sticky Section Nav */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 10, 10, 0.86);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
     }
 
-    .login-box h1 {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin-bottom: 20px;
-      text-align: center;
-      color: var(--text-primary);
+    [data-theme="light"] .sticky-nav {
+      background: rgba(245, 245, 247, 0.88);
     }
 
-    /* Tabs */
-    .tabs-nav {
+    .sticky-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
       display: flex;
-      gap: 8px;
-      background: var(--bg-card);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      margin-bottom: 24px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       overflow-x: auto;
     }
 
-    .tab-btn {
-      flex: 1;
-      min-width: 130px;
-      padding: 10px 16px;
+    .sticky-brand {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .sticky-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .sticky-link {
+      background: none;
       border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 4px 0;
+      transition: color 0.15s ease;
+    }
+
+    .sticky-link:hover,
+    .sticky-link.active {
+      color: var(--accent-lime);
+      font-weight: 600;
+    }
+
+    .sticky-action-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sticky-action-icon:hover {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+    }
+
+    /* Main Container & Vertical Rhythm */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section-block {
+      padding: 88px 0 36px;
+    }
+
+    .manifesto-header {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 44px;
+    }
+
+    .arcade-pill-label {
+      display: inline-block;
+      background: var(--pill-white-bg);
+      color: var(--pill-white-text);
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .manifesto-title {
+      font-family: 'Silkscreen', 'IBM Plex Sans Thai', sans-serif;
+      font-size: clamp(1.85rem, 4.2vw, 3.35rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 1.12;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+
+    .manifesto-sub {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* Capability Pill Tabs */
+    .tabs-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    .tab-btn {
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s ease;
     }
 
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
     .tab-btn.active {
-      background: var(--accent-bg);
-      color: #FFFFFF;
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+      background: rgba(215, 243, 106, 0.06);
     }
 
     .tab-panel {
@@ -341,70 +565,108 @@
       display: block;
     }
 
+    /* Login Stage */
+    .login-stage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 96px 20px 48px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      padding: 40px 32px;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(16px);
+    }
+
+    .login-box-top {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-box h1 {
+      font-family: 'Silkscreen', 'IBM Plex Sans Thai', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 12px;
+      color: var(--text-primary);
+    }
+
     /* Cards & Grids */
     .grid-2 {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
-      gap: 20px;
+      gap: 24px;
     }
 
     @media (max-width: 860px) {
       .grid-2 { grid-template-columns: 1fr; }
-      .hero-wrapper { height: 210px; }
-      .hero-overlay h1 { font-size: 1.35rem; }
+      .hero-wrapper { height: 72vh; min-height: 460px; }
+      .sticky-links { gap: 16px; }
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 20px;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+      backdrop-filter: blur(12px);
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border-color);
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
 
     .card-title {
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       font-weight: 700;
+      letter-spacing: 0.01em;
     }
 
     /* Form Controls */
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .form-label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text-secondary);
+      margin-bottom: 8px;
+      color: var(--text-muted);
     }
 
     .form-control {
       width: 100%;
-      padding: 10px 14px;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      background-color: var(--bg-page);
+      padding: 12px 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      background-color: var(--bg-subtle);
       color: var(--text-primary);
       font-size: 0.95rem;
+      transition: border-color 0.15s ease;
     }
 
     .form-control:focus {
       outline: none;
-      border-color: var(--forest-moss);
+      border-color: var(--accent-lime);
     }
 
     /* Tables */
@@ -419,7 +681,7 @@
     }
 
     th, td {
-      padding: 12px 14px;
+      padding: 14px 14px;
       text-align: left;
       border-bottom: 1px solid var(--border-color);
     }
@@ -427,7 +689,10 @@
     th {
       background-color: var(--bg-subtle);
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .text-right { text-align: right; }
@@ -436,33 +701,51 @@
     /* Badges */
     .badge {
       display: inline-block;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
       font-weight: 600;
+      border: 1px solid transparent;
     }
 
-    .badge-paid { background: var(--badge-paid-bg); color: var(--badge-paid-text); }
-    .badge-unpaid { background: var(--badge-unpaid-bg); color: var(--badge-unpaid-text); }
-    .badge-overdue { background: var(--badge-overdue-bg); color: var(--badge-overdue-text); }
-    .badge-pending { background: var(--badge-pending-bg); color: var(--badge-pending-text); }
+    .badge-paid {
+      background: var(--badge-paid-bg);
+      color: var(--badge-paid-text);
+      border-color: rgba(215, 243, 106, 0.35);
+    }
+    .badge-unpaid {
+      background: var(--badge-unpaid-bg);
+      color: var(--badge-unpaid-text);
+      border-color: var(--border-strong);
+    }
+    .badge-overdue {
+      background: var(--badge-overdue-bg);
+      color: var(--badge-overdue-text);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .badge-pending {
+      background: var(--badge-pending-bg);
+      color: var(--badge-pending-text);
+      border-color: var(--border-color);
+    }
 
     /* Total Box */
     .total-summary {
       background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 16px 20px;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 16px;
+      margin-top: 20px;
+      gap: 12px;
     }
 
     .total-amount {
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--accent-lime);
     }
 
     /* QR Box */
@@ -470,115 +753,263 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      background: #FFFFFF;
-      color: #0F1F17;
+      background: #ffffff;
+      color: #0a0a0a;
       padding: 20px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      margin-bottom: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--border-strong);
+      margin-bottom: 20px;
     }
 
     .qr-header-bar {
-      background: #1E3A2E;
-      color: #FFFFFF;
+      background: #0a0a0a;
+      color: #ffffff;
+      font-family: 'Silkscreen', monospace;
       width: 100%;
       text-align: center;
-      padding: 8px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      margin-bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
     }
 
     .alert-box {
-      padding: 12px 16px;
-      border-radius: 8px;
-      margin-bottom: 16px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      margin-bottom: 18px;
       font-size: 0.9rem;
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--border-strong);
       background: var(--bg-subtle);
     }
 
     .alert-danger {
       background: var(--badge-overdue-bg);
       color: var(--badge-overdue-text);
-      border-color: var(--badge-overdue-text);
+      border-color: rgba(239, 68, 68, 0.45);
     }
 
     /* Chat Window */
     .chat-container {
       display: flex;
       flex-direction: column;
-      height: 440px;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
+      height: 460px;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
       overflow: hidden;
       background: var(--bg-page);
     }
 
     .chat-messages {
       flex: 1;
-      padding: 16px;
+      padding: 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .chat-msg {
       max-width: 80%;
-      padding: 10px 14px;
-      border-radius: 10px;
+      padding: 12px 16px;
+      border-radius: 18px;
       font-size: 0.92rem;
       white-space: pre-wrap;
     }
 
     .chat-msg.user {
       align-self: flex-end;
-      background: var(--forest-primary);
-      color: #FFFFFF;
+      background: var(--pill-white-bg);
+      color: var(--pill-white-text);
+      font-weight: 500;
     }
 
     .chat-msg.bot {
       align-self: flex-start;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
       color: var(--text-primary);
     }
 
     .chat-quick-bar {
       display: flex;
       gap: 8px;
-      padding: 8px 12px;
+      padding: 10px 14px;
       background: var(--bg-subtle);
       border-top: 1px solid var(--border-color);
       overflow-x: auto;
     }
 
     .quick-chip {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      padding: 5px 10px;
-      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 999px;
       font-size: 0.8rem;
       cursor: pointer;
       white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
     }
 
     .chat-input-bar {
       display: flex;
-      gap: 8px;
-      padding: 12px;
-      background: var(--bg-card);
+      gap: 10px;
+      padding: 14px;
+      background: var(--bg-elevated);
       border-top: 1px solid var(--border-color);
+    }
+
+    /* Resident Service Showcase Cards */
+    .showcase-section {
+      padding: 72px 0 96px;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 32px;
+    }
+
+    .glass-feature-card {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      min-height: 230px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(145deg, #17191c 0%, #0d0e10 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .glass-feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-lime);
+    }
+
+    .glass-tag {
+      align-self: flex-start;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(10, 10, 10, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+
+    .glass-caption-bar {
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: #ffffff;
+    }
+
+    .glass-meta {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.64rem;
+      color: #d7f36a;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .glass-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+
+    .glass-desc {
+      font-size: 0.82rem;
+      color: #9aa0a6;
+      line-height: 1.45;
+    }
+
+    /* Maximalist Footer */
+    .portal-footer {
+      border-top: 1px solid var(--border-color);
+      padding: 48px 24px 32px;
+      margin-top: 48px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .footer-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .footer-related {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-giant-wordmark {
+      font-family: 'Silkscreen', 'IBM Plex Sans Thai', sans-serif;
+      font-size: clamp(2.8rem, 11vw, 9.5rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+      text-align: center;
+      color: var(--text-primary);
+      opacity: 0.92;
+      margin: 12px 0 36px;
+      user-select: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .footer-bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 31, 23, 0.72);
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -591,15 +1022,16 @@
     }
 
     .modal-card {
-      background: var(--bg-card);
+      background: var(--bg-elevated);
       color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
       max-width: 620px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
-      padding: 28px;
+      padding: 32px;
+      box-shadow: var(--shadow-md);
     }
 
     .hidden { display: none !important; }
@@ -622,10 +1054,15 @@
 </head>
 <body>
 
-  <!-- Top Navigation -->
+  <!-- Slim Top Overlay Navigation -->
   <header class="topbar no-print">
     <div class="topbar-inner">
-      <div class="brand-title" id="topProjectName">VoltFlow</div>
+      <div class="topbar-left">
+        <div class="brand-pill-back">
+          <span class="brand-title" id="topProjectName">VoltFlow</span>
+          <span class="status-micro-badge">RESIDENT</span>
+        </div>
+      </div>
       <div class="topbar-actions">
         <div class="theme-group" role="group" aria-label="โหมดสีหน้าจอ">
           <button type="button" class="theme-btn" data-theme-val="light" onclick="setTheme('light')">สว่าง</button>
@@ -638,10 +1075,13 @@
     </div>
   </header>
 
-  <main class="container">
-    <!-- Login View -->
-    <section id="loginView" class="login-box">
-      <h1 id="loginHeading">เข้าสู่ระบบผู้เช่า</h1>
+  <!-- Login View -->
+  <section id="loginView" class="login-stage">
+    <div class="login-box">
+      <div class="login-box-top">
+        <span class="arcade-pill-label">ACCESS PORTAL</span>
+        <h1 id="loginHeading">เข้าสู่ระบบผู้เช่า</h1>
+      </div>
       <div id="loginError" class="alert-box alert-danger hidden"></div>
       <form onsubmit="handleLogin(event)">
         <div class="form-group">
@@ -652,215 +1092,307 @@
           <label class="form-label" for="loginPin">รหัสผ่าน PIN</label>
           <input type="password" id="loginPin" class="form-control" required placeholder="ระบุรหัส PIN" />
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">เข้าสู่ระบบ</button>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">เข้าสู่ระบบ</button>
       </form>
-    </section>
+    </div>
+  </section>
 
-    <!-- Authenticated Tenant Portal -->
-    <section id="portalView" class="hidden">
-      <!-- Dynamic Banner Slider with H1 -->
-      <div class="hero-wrapper" id="heroSlider">
-        <div class="slides-track" id="slidesTrack"></div>
-        <div class="hero-overlay">
-          <h1 id="heroTitle">VoltFlow</h1>
-          <div class="hero-room-meta" id="heroRoomInfo"></div>
-        </div>
-        <button type="button" class="slider-arrow slider-prev" onclick="moveSlide(-1)" aria-label="ภาพก่อนหน้า">&#10094;</button>
-        <button type="button" class="slider-arrow slider-next" onclick="moveSlide(1)" aria-label="ภาพถัดไป">&#10095;</button>
-        <div class="slider-dots" id="sliderDots"></div>
+  <!-- Authenticated Tenant Portal -->
+  <section id="portalView" class="hidden">
+    <!-- Full-Viewport Hero Stage -->
+    <div class="hero-wrapper" id="heroSlider">
+      <div class="slides-track" id="slidesTrack"></div>
+      <div class="hero-overlay">
+        <span class="hero-signpost">SMART RESIDENT PORTAL</span>
+        <h1 id="heroTitle">VoltFlow</h1>
+        <div class="hero-room-meta" id="heroRoomInfo"></div>
+        <button type="button" class="hero-cta-pill" onclick="document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth' })">
+          ตรวจสอบใบแจ้งหนี้
+        </button>
       </div>
+      <button type="button" class="slider-arrow slider-prev" onclick="moveSlide(-1)" aria-label="ภาพก่อนหน้า">&#10094;</button>
+      <button type="button" class="slider-arrow slider-next" onclick="moveSlide(1)" aria-label="ภาพถัดไป">&#10095;</button>
+      <div class="slider-dots" id="sliderDots"></div>
+    </div>
 
-      <!-- Tabs Navigation -->
-      <nav class="tabs-nav" role="tablist">
-        <button type="button" class="tab-btn active" onclick="switchTab('tabInvoice', this)">ใบแจ้งหนี้ล่าสุด</button>
-        <button type="button" class="tab-btn" onclick="switchTab('tabHistory', this)">ประวัติบิลและใบเสร็จ</button>
-        <button type="button" class="tab-btn" onclick="switchTab('tabMaintenance', this)">แจ้งซ่อมและคำร้อง</button>
-        <button type="button" class="tab-btn" onclick="switchTab('tabChatbot', this)">สอบถามค่าน้ำ-ค่าไฟ</button>
-      </nav>
-
-      <!-- Tab 1: Current Invoice & PromptPay Payment -->
-      <div id="tabInvoice" class="tab-panel active">
-        <div id="noBillNotice" class="card hidden">
-          <p>ยังไม่มีรายการใบแจ้งหนี้สำหรับห้องพักนี้</p>
+    <!-- Sticky Section Navigation -->
+    <div class="sticky-nav no-print">
+      <div class="sticky-nav-inner">
+        <div class="sticky-brand" id="stickyBrandName">VOLTFLOW</div>
+        <div class="sticky-links">
+          <button type="button" class="sticky-link active" data-tab-target="tabInvoice" onclick="navigateSection('tabInvoice')">ใบแจ้งหนี้ล่าสุด</button>
+          <button type="button" class="sticky-link" data-tab-target="tabHistory" onclick="navigateSection('tabHistory')">ประวัติบิลและใบเสร็จ</button>
+          <button type="button" class="sticky-link" data-tab-target="tabMaintenance" onclick="navigateSection('tabMaintenance')">แจ้งซ่อมและคำร้อง</button>
+          <button type="button" class="sticky-link" data-tab-target="tabChatbot" onclick="navigateSection('tabChatbot')">สอบถามค่าน้ำ-ค่าไฟ</button>
         </div>
-
-        <div id="invoiceContent" class="grid-2 hidden">
-          <!-- Invoice Breakdown -->
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title" id="invTitle">ใบแจ้งหนี้</span>
-              <span id="invStatusBadge" class="badge"></span>
-            </div>
-
-            <div id="rejectAlert" class="alert-box alert-danger hidden"></div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>รายการ</th>
-                    <th class="text-right">รายละเอียดหน่วย</th>
-                    <th class="text-right">จำนวนเงิน (บาท)</th>
-                  </tr>
-                </thead>
-                <tbody id="invoiceBreakdownBody"></tbody>
-              </table>
-            </div>
-
-            <div class="total-summary">
-              <div>
-                <div style="font-weight: 600;">ยอดชำระสุทธิ</div>
-                <div style="font-size: 0.84rem; color: var(--text-muted);" id="invDueDateText"></div>
-              </div>
-              <div class="total-amount" id="invTotalAmount">0.00</div>
-            </div>
-          </div>
-
-          <!-- PromptPay QR & Slip Upload -->
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">ชำระเงินผ่าน PromptPay</span>
-            </div>
-
-            <div id="paymentActionSection">
-              <div class="qr-box">
-                <div class="qr-header-bar">Thai QR Payment</div>
-                <canvas id="promptpayCanvas" width="220" height="220"></canvas>
-                <div style="margin-top: 10px; font-weight: 700; font-size: 1rem;" id="qrAmountLabel">0.00 บาท</div>
-                <div style="font-size: 0.82rem; color: #3D4337;" id="qrPromptPayTarget"></div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="slipFileInput">แนบหลักฐานการโอนเงิน</label>
-                <input type="file" id="slipFileInput" accept="image/*" class="form-control" />
-              </div>
-              <button type="button" id="submitSlipBtn" class="btn btn-primary" style="width: 100%;" onclick="uploadAndVerifySlip()">ยืนยันการส่งหลักฐานชำระเงิน</button>
-              <div id="uploadStatusMsg" class="alert-box hidden" style="margin-top: 12px;"></div>
-            </div>
-
-            <div id="paymentCompletedSection" class="hidden">
-              <div class="alert-box">
-                <div style="font-weight: 600; margin-bottom: 6px;" id="paymentStateHeading"></div>
-                <div id="paymentStateDetail" style="font-size: 0.88rem;"></div>
-              </div>
-              <button type="button" id="viewCurrentReceiptBtn" class="btn btn-primary hidden" style="width: 100%;" onclick="openLatestReceipt()">เปิดใบเสร็จรับเงินอิเล็กทรอนิกส์</button>
-            </div>
-          </div>
-        </div>
+        <button type="button" class="sticky-action-icon" onclick="syncAllData(true)" title="อัปเดตข้อมูลล่าสุด" aria-label="อัปเดตข้อมูลล่าสุด">&#8635;</button>
       </div>
+    </div>
 
-      <!-- Tab 2: Billing History & E-Receipts -->
-      <div id="tabHistory" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">ประวัติใบแจ้งหนี้และใบเสร็จรับเงิน</span>
+    <main class="container">
+      <div class="section-block" id="workspaceSection">
+        <!-- Manifesto Section Header -->
+        <div class="manifesto-header">
+          <span class="arcade-pill-label">RESIDENT WORKSPACE</span>
+          <h2 class="manifesto-title">จัดการบิลและสาธารณูปโภคครบในหน้าเดียว</h2>
+          <p class="manifesto-sub">ตรวจสอบรายละเอียดมิเตอร์น้ำและไฟฟ้า ชำระเงินผ่าน PromptPay พร้อมรับใบเสร็จรับเงินอิเล็กทรอนิกส์และแจ้งซ่อมได้ทันที</p>
+        </div>
+
+        <!-- Capability Pill Tabs -->
+        <nav class="tabs-nav" role="tablist">
+          <button type="button" class="tab-btn active" data-tab-target="tabInvoice" onclick="switchTab('tabInvoice', this)">ใบแจ้งหนี้ล่าสุด</button>
+          <button type="button" class="tab-btn" data-tab-target="tabHistory" onclick="switchTab('tabHistory', this)">ประวัติบิลและใบเสร็จ</button>
+          <button type="button" class="tab-btn" data-tab-target="tabMaintenance" onclick="switchTab('tabMaintenance', this)">แจ้งซ่อมและคำร้อง</button>
+          <button type="button" class="tab-btn" data-tab-target="tabChatbot" onclick="switchTab('tabChatbot', this)">สอบถามค่าน้ำ-ค่าไฟ</button>
+        </nav>
+
+        <!-- Tab 1: Current Invoice & PromptPay Payment -->
+        <div id="tabInvoice" class="tab-panel active">
+          <div id="noBillNotice" class="card hidden">
+            <p>ยังไม่มีรายการใบแจ้งหนี้สำหรับห้องพักนี้</p>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>เลขที่บิล</th>
-                  <th>รอบเดือน</th>
-                  <th class="text-right">หน่วยน้ำ</th>
-                  <th class="text-right">หน่วยไฟ</th>
-                  <th class="text-right">ยอดสุทธิ (บาท)</th>
-                  <th class="text-center">สถานะ</th>
-                  <th class="text-center">เอกสาร</th>
-                </tr>
-              </thead>
-              <tbody id="historyTableBody"></tbody>
-            </table>
+
+          <div id="invoiceContent" class="grid-2 hidden">
+            <!-- Invoice Breakdown -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title" id="invTitle">ใบแจ้งหนี้</span>
+                <span id="invStatusBadge" class="badge"></span>
+              </div>
+
+              <div id="rejectAlert" class="alert-box alert-danger hidden"></div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>รายการ</th>
+                      <th class="text-right">รายละเอียดหน่วย</th>
+                      <th class="text-right">จำนวนเงิน (บาท)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoiceBreakdownBody"></tbody>
+                </table>
+              </div>
+
+              <div class="total-summary">
+                <div>
+                  <div style="font-weight: 600;">ยอดชำระสุทธิ</div>
+                  <div style="font-size: 0.84rem; color: var(--text-muted);" id="invDueDateText"></div>
+                </div>
+                <div class="total-amount" id="invTotalAmount">0.00</div>
+              </div>
+            </div>
+
+            <!-- PromptPay QR & Slip Upload -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">ชำระเงินผ่าน PromptPay</span>
+              </div>
+
+              <div id="paymentActionSection">
+                <div class="qr-box">
+                  <div class="qr-header-bar">Thai QR Payment</div>
+                  <canvas id="promptpayCanvas" width="220" height="220"></canvas>
+                  <div style="margin-top: 12px; font-weight: 700; font-size: 1.05rem;" id="qrAmountLabel">0.00 บาท</div>
+                  <div style="font-size: 0.82rem; color: #5f6368;" id="qrPromptPayTarget"></div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="slipFileInput">แนบหลักฐานการโอนเงิน</label>
+                  <input type="file" id="slipFileInput" accept="image/*" class="form-control" />
+                </div>
+                <button type="button" id="submitSlipBtn" class="btn btn-primary" style="width: 100%;" onclick="uploadAndVerifySlip()">ยืนยันการส่งหลักฐานชำระเงิน</button>
+                <div id="uploadStatusMsg" class="alert-box hidden" style="margin-top: 14px;"></div>
+              </div>
+
+              <div id="paymentCompletedSection" class="hidden">
+                <div class="alert-box">
+                  <div style="font-weight: 600; margin-bottom: 6px;" id="paymentStateHeading"></div>
+                  <div id="paymentStateDetail" style="font-size: 0.88rem; color: var(--text-muted);"></div>
+                </div>
+                <button type="button" id="viewCurrentReceiptBtn" class="btn btn-primary hidden" style="width: 100%;" onclick="openLatestReceipt()">เปิดใบเสร็จรับเงินอิเล็กทรอนิกส์</button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Tab 3: Maintenance Requests -->
-      <div id="tabMaintenance" class="tab-panel">
-        <div class="grid-2">
+        <!-- Tab 2: Billing History & E-Receipts -->
+        <div id="tabHistory" class="tab-panel">
           <div class="card">
             <div class="card-header">
-              <span class="card-title">ส่งคำร้องแจ้งซ่อม</span>
-            </div>
-            <form onsubmit="submitMaintenance(event)">
-              <div class="form-group">
-                <label class="form-label" for="maintCategory">หมวดหมู่</label>
-                <select id="maintCategory" class="form-control" required>
-                  <option value="ไฟฟ้า">ไฟฟ้า</option>
-                  <option value="ประปา">ประปา</option>
-                  <option value="แอร์">แอร์</option>
-                  <option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option>
-                  <option value="อื่นๆ">อื่นๆ</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="maintDesc">รายละเอียดอาการชำรุด</label>
-                <textarea id="maintDesc" rows="4" class="form-control" required placeholder="ระบุรายละเอียดปัญหาที่พบ"></textarea>
-              </div>
-              <button type="submit" class="btn btn-primary" style="width: 100%;">บันทึกคำร้อง</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">ติดตามสถานะคำร้อง</span>
+              <span class="card-title">ประวัติใบแจ้งหนี้และใบเสร็จรับเงิน</span>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>วันที่แจ้ง</th>
-                    <th>หมวดหมู่</th>
-                    <th>รายละเอียด</th>
-                    <th>สถานะ</th>
+                    <th>เลขที่บิล</th>
+                    <th>รอบเดือน</th>
+                    <th class="text-right">หน่วยน้ำ</th>
+                    <th class="text-right">หน่วยไฟ</th>
+                    <th class="text-right">ยอดสุทธิ (บาท)</th>
+                    <th class="text-center">สถานะ</th>
+                    <th class="text-center">เอกสาร</th>
                   </tr>
                 </thead>
-                <tbody id="maintTableBody"></tbody>
+                <tbody id="historyTableBody"></tbody>
               </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Maintenance Requests -->
+        <div id="tabMaintenance" class="tab-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">ส่งคำร้องแจ้งซ่อม</span>
+              </div>
+              <form onsubmit="submitMaintenance(event)">
+                <div class="form-group">
+                  <label class="form-label" for="maintCategory">หมวดหมู่</label>
+                  <select id="maintCategory" class="form-control" required>
+                    <option value="ไฟฟ้า">ไฟฟ้า</option>
+                    <option value="ประปา">ประปา</option>
+                    <option value="แอร์">แอร์</option>
+                    <option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option>
+                    <option value="อื่นๆ">อื่นๆ</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="maintDesc">รายละเอียดอาการชำรุด</label>
+                  <textarea id="maintDesc" rows="4" class="form-control" required placeholder="ระบุรายละเอียดปัญหาที่พบ"></textarea>
+                </div>
+                <button type="submit" id="submitMaintBtn" class="btn btn-primary" style="width: 100%;">บันทึกคำร้อง</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">ติดตามสถานะคำร้อง</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>วันที่แจ้ง</th>
+                      <th>หมวดหมู่</th>
+                      <th>รายละเอียด</th>
+                      <th>สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="maintTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Utility Chatbot -->
+        <div id="tabChatbot" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">ผู้ช่วยข้อมูลค่าน้ำและค่าไฟฟ้า</span>
+            </div>
+            <div class="chat-container">
+              <div class="chat-messages" id="chatMessages">
+                <div class="chat-msg bot">สวัสดีครับ สามารถสอบถามข้อมูลค่าน้ำประปา ค่าไฟฟ้า เลขมิเตอร์ หรือเปรียบเทียบยอดการใช้งานย้อนหลังของห้องพักได้ทันที</div>
+              </div>
+              <div class="chat-quick-bar">
+                <button type="button" class="quick-chip" onclick="sendQuickChat('สรุปค่าน้ำและค่าไฟเดือนล่าสุดให้หน่อย')">สรุปยอดเดือนล่าสุด</button>
+                <button type="button" class="quick-chip" onclick="sendQuickChat('เปรียบเทียบหน่วยน้ำและหน่วยไฟเดือนนี้กับเดือนก่อนหน้า')">เปรียบเทียบเดือนก่อนหน้า</button>
+                <button type="button" class="quick-chip" onclick="sendQuickChat('อธิบายวิธีคำนวณค่าน้ำขั้นต่ำและค่าไฟของห้องนี้')">เกณฑ์การคำนวณอัตรา</button>
+              </div>
+              <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
+                <input type="text" id="chatInput" class="form-control" placeholder="พิมพ์คำถามเกี่ยวกับค่าน้ำหรือค่าไฟฟ้า..." required />
+                <button type="submit" id="chatSendBtn" class="btn btn-primary">ส่ง</button>
+              </form>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Tab 4: Utility Chatbot -->
-      <div id="tabChatbot" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">ผู้ช่วยข้อมูลค่าน้ำและค่าไฟฟ้า</span>
+      <!-- Glassmorphic Service Overview Cards -->
+      <section class="showcase-section">
+        <div class="manifesto-header" style="margin-bottom: 24px;">
+          <span class="arcade-pill-label">SYSTEM CAPABILITIES</span>
+          <h2 class="manifesto-title" style="font-size: clamp(1.5rem, 3.2vw, 2.4rem);">มาตรฐานบริการสำหรับผู้พักอาศัย</h2>
+          <p class="manifesto-sub">ระบบจัดการข้อมูลการชำระเงินและสาธารณูปโภคที่โปร่งใส ตรวจสอบได้ทุกขั้นตอน</p>
+        </div>
+        <div class="showcase-grid">
+          <div class="glass-feature-card">
+            <span class="glass-tag">PROMPTPAY QR</span>
+            <div class="glass-caption-bar">
+              <div class="glass-meta">INSTANT PAYMENT</div>
+              <div class="glass-title">สร้างรหัสชำระเงินอัตโนมัติ</div>
+              <div class="glass-desc">คำนวณยอดสุทธิตามบิลรายเดือนและสร้าง QR มาตรฐานพร้อมระบบอัปโหลดสลิป</div>
+            </div>
           </div>
-          <div class="chat-container">
-            <div class="chat-messages" id="chatMessages">
-              <div class="chat-msg bot">สวัสดีครับ สามารถสอบถามข้อมูลค่าน้ำประปา ค่าไฟฟ้า เลขมิเตอร์ หรือเปรียบเทียบยอดการใช้งานย้อนหลังของห้องพักได้ทันที</div>
+          <div class="glass-feature-card">
+            <span class="glass-tag">E-RECEIPT</span>
+            <div class="glass-caption-bar">
+              <div class="glass-meta">DIGITAL ARCHIVE</div>
+              <div class="glass-title">ใบเสร็จรับเงินอิเล็กทรอนิกส์</div>
+              <div class="glass-desc">เรียกดูประวัติบิลย้อนหลังและสั่งพิมพ์เอกสารใบเสร็จรับเงินได้ทุกเวลา</div>
             </div>
-            <div class="chat-quick-bar">
-              <button type="button" class="quick-chip" onclick="sendQuickChat('สรุปค่าน้ำและค่าไฟเดือนล่าสุดให้หน่อย')">สรุปยอดเดือนล่าสุด</button>
-              <button type="button" class="quick-chip" onclick="sendQuickChat('เปรียบเทียบหน่วยน้ำและหน่วยไฟเดือนนี้กับเดือนก่อนหน้า')">เปรียบเทียบเดือนก่อนหน้า</button>
-              <button type="button" class="quick-chip" onclick="sendQuickChat('อธิบายวิธีคำนวณค่าน้ำขั้นต่ำและค่าไฟของห้องนี้')">เกณฑ์การคำนวณอัตรา</button>
+          </div>
+          <div class="glass-feature-card">
+            <span class="glass-tag">MAINTENANCE</span>
+            <div class="glass-caption-bar">
+              <div class="glass-meta">SERVICE DESK</div>
+              <div class="glass-title">แจ้งซ่อมและติดตามสถานะ</div>
+              <div class="glass-desc">ส่งคำร้องซ่อมบำรุงแยกตามหมวดหมู่พร้อมตรวจสอบความคืบหน้าแบบเรียลไทม์</div>
             </div>
-            <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
-              <input type="text" id="chatInput" class="form-control" placeholder="พิมพ์คำถามเกี่ยวกับค่าน้ำหรือค่าไฟฟ้า..." required />
-              <button type="submit" id="chatSendBtn" class="btn btn-primary">ส่ง</button>
-            </form>
+          </div>
+          <div class="glass-feature-card">
+            <span class="glass-tag">UTILITY AI</span>
+            <div class="glass-caption-bar">
+              <div class="glass-meta">METER ANALYTICS</div>
+              <div class="glass-title">ผู้ช่วยวิเคราะห์ค่าน้ำ-ค่าไฟ</div>
+              <div class="glass-desc">เปรียบเทียบหน่วยการใช้งานระหว่างเดือนและตรวจสอบเกณฑ์อัตราค่าบริการ</div>
+            </div>
           </div>
         </div>
+      </section>
+    </main>
+
+    <!-- Maximalist Footer -->
+    <footer class="portal-footer no-print">
+      <div class="footer-inner">
+        <div class="footer-top-row">
+          <span class="footer-label">บริการพอร์ทัลผู้พักอาศัย</span>
+          <div class="footer-related">
+            <span>ใบแจ้งหนี้</span>
+            <span>ใบเสร็จรับเงิน</span>
+            <span>แจ้งซ่อมบำรุง</span>
+            <span>ผู้ช่วยข้อมูลมิเตอร์</span>
+          </div>
+        </div>
+        <div class="footer-giant-wordmark" id="footerGiantWordmark">VOLTFLOW</div>
+        <div class="footer-bottom-bar">
+          <span id="footerBrandCopy">VoltFlow Resident System</span>
+          <span>ระบบบริหารจัดการหอพักและสาธารณูปโภค</span>
+        </div>
       </div>
-    </section>
-  </main>
+    </footer>
+  </section>
 
   <!-- E-Receipt Modal -->
   <div id="receiptModal" class="modal-backdrop" onclick="if(event.target===this) closeReceiptModal()">
     <div class="modal-card" id="receiptPrintArea">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--forest-primary); padding-bottom: 14px; margin-bottom: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-strong); padding-bottom: 16px; margin-bottom: 18px;">
         <div>
           <h2 id="recProjectName" style="font-size: 1.25rem; font-weight: 700;">VoltFlow</h2>
           <div style="font-size: 0.88rem; color: var(--text-muted);">ใบเสร็จรับเงินอิเล็กทรอนิกส์</div>
         </div>
         <div style="text-align: right;">
           <div style="font-weight: 700;" id="recNumber">REC-000000</div>
-          <div style="font-size: 0.85rem;" id="recDate"></div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);" id="recDate"></div>
         </div>
       </div>
 
-      <div style="margin-bottom: 16px; font-size: 0.92rem;" id="recTenantMeta"></div>
+      <div style="margin-bottom: 18px; font-size: 0.92rem;" id="recTenantMeta"></div>
 
       <table>
         <thead>
@@ -873,12 +1405,12 @@
         <tbody id="recItemsBody"></tbody>
       </table>
 
-      <div class="total-summary" style="margin-top: 16px;">
+      <div class="total-summary" style="margin-top: 18px;">
         <span style="font-weight: 700;">รวมรับชำระทั้งสิ้น</span>
         <span class="total-amount" id="recTotalAmount">0.00</span>
       </div>
 
-      <div class="no-print" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+      <div class="no-print" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px;">
         <button type="button" class="btn btn-outline" onclick="closeReceiptModal()">ปิดหน้าต่าง</button>
         <button type="button" class="btn btn-primary" onclick="window.print()">สั่งพิมพ์ใบเสร็จ</button>
       </div>
@@ -942,12 +1474,12 @@
     }
 
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-      if ((localStorage.getItem("voltflow_theme") || "system") === "system") {
+      if ((localStorage.getItem("voltflow_theme") || "dark") === "system") {
         applyTheme("system");
       }
     });
 
-    // Dual-Mode Storage Engine (Supabase REST + localStorage Sync)
+    // Cloud-First Storage Engine (Supabase REST + localStorage Offline Cache)
     function loadLocalCache() {
       try {
         const raw = localStorage.getItem(LOCAL_DB_KEY);
@@ -972,9 +1504,56 @@
         ...(options.headers || {})
       };
       const res = await fetch(`${SUPABASE_URL}${path}`, { ...options, headers });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}: ${text}`);
+        err.status = res.status;
+        err.body = text;
+        throw err;
+      }
       return text ? JSON.parse(text) : null;
+    }
+
+    async function sbUpsert(table, rowObj) {
+      const cleanPayload = { ...rowObj };
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const res = await sbFetch(table, {
+            method: "POST",
+            headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
+            body: JSON.stringify(cleanPayload)
+          });
+          return Array.isArray(res) ? res[0] : res;
+        } catch (err) {
+          const match = String(err.body || "").match(/Could not find the '([^']+)' column/);
+          if (match && match[1] && Object.prototype.hasOwnProperty.call(cleanPayload, match[1])) {
+            delete cleanPayload[match[1]];
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    async function sbPatch(table, filterQuery, updatesObj) {
+      const cleanPayload = { ...updatesObj };
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const res = await sbFetch(`${table}?${filterQuery}`, {
+            method: "PATCH",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify(cleanPayload)
+          });
+          return Array.isArray(res) ? res[0] : res;
+        } catch (err) {
+          const match = String(err.body || "").match(/Could not find the '([^']+)' column/);
+          if (match && match[1] && Object.prototype.hasOwnProperty.call(cleanPayload, match[1])) {
+            delete cleanPayload[match[1]];
+            continue;
+          }
+          throw err;
+        }
+      }
     }
 
     async function syncAllData(manual = false) {
@@ -986,13 +1565,15 @@
           sbFetch("workflow_rules?select=*&id=eq.1"),
           sbFetch("maintenance_requests?select=*&order=created_at.desc")
         ]);
-        if (Array.isArray(rooms) && rooms.length > 0) db.rooms = rooms;
+        if (Array.isArray(rooms)) db.rooms = rooms;
         if (Array.isArray(bills)) db.bills = bills;
-        if (Array.isArray(rules) && rules.length > 0) db.workflow_rules = { ...db.workflow_rules, ...rules[0] };
+        if (Array.isArray(rules) && rules.length > 0) {
+          db.workflow_rules = { ...db.workflow_rules, ...rules[0] };
+        }
         if (Array.isArray(maint)) db.maintenance_requests = maint;
         saveLocalCache();
       } catch (err) {
-        // Fallback smoothly to localStorage dual-mode cache
+        // Fallback smoothly to localStorage cache when offline
       }
       renderPortal();
     }
@@ -1040,12 +1621,13 @@
       return false;
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const roomVal = document.getElementById("loginRoom").value.trim();
       const pinVal = document.getElementById("loginPin").value.trim();
       const errEl = document.getElementById("loginError");
 
+      await syncAllData(false);
       if (authenticateRoom(roomVal, pinVal)) {
         errEl.classList.add("hidden");
       } else {
@@ -1070,7 +1652,7 @@
       renderPortal();
     }
 
-    // Banner Slider
+    // Banner Slider (Renders Uploaded Banners from Supabase workflow_rules.banner_images)
     function renderBannerSlider() {
       const images = Array.isArray(db.workflow_rules.banner_images) && db.workflow_rules.banner_images.length > 0
         ? db.workflow_rules.banner_images
@@ -1123,12 +1705,19 @@
       if (Math.abs(diff) > 40) moveSlide(diff < 0 ? 1 : -1);
     }, { passive: true });
 
-    // Tabs
+    // Tabs & Sticky Nav Synchronization
     function switchTab(tabId, btn) {
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-btn, .sticky-link").forEach(el => {
+        el.classList.toggle("active", el.dataset.tabTarget === tabId);
+      });
       document.getElementById(tabId).classList.add("active");
-      btn.classList.add("active");
+    }
+
+    function navigateSection(tabId) {
+      switchTab(tabId);
+      const target = document.getElementById("workspaceSection");
+      if (target) target.scrollIntoView({ behavior: "smooth" });
     }
 
     // Main Render
@@ -1136,6 +1725,9 @@
       const projectName = db.workflow_rules.project_name || "VoltFlow";
       document.getElementById("topProjectName").textContent = projectName;
       document.getElementById("loginHeading").textContent = projectName;
+      document.getElementById("stickyBrandName").textContent = projectName;
+      document.getElementById("footerGiantWordmark").textContent = projectName;
+      document.getElementById("footerBrandCopy").textContent = projectName;
 
       if (!currentRoomId) return;
       const room = db.rooms.find(r => r.id === currentRoomId);
@@ -1542,7 +2134,7 @@
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, pixelSize, pixelSize);
 
-      ctx.fillStyle = "#0F1F17";
+      ctx.fillStyle = "#0a0a0a";
       for (let r = 0; r < count; r++) {
         for (let c = 0; c < count; c++) {
           if (matrix[r][c]) {
@@ -1680,22 +2272,16 @@
           paid_at: autoApproved ? new Date().toISOString() : bill.paid_at
         };
 
-        // Update local & Supabase
+        await sbPatch("bills", `id=eq.${encodeURIComponent(bill.id)}`, updates);
+
         const idx = db.bills.findIndex(b => b.id === bill.id);
         if (idx !== -1) db.bills[idx] = { ...db.bills[idx], ...updates };
         saveLocalCache();
 
-        try {
-          await sbFetch(`bills?id=eq.${encodeURIComponent(bill.id)}`, {
-            method: "PATCH",
-            body: JSON.stringify(updates)
-          });
-        } catch (e) {}
-
         statusEl.classList.add("hidden");
         renderPortal();
       } catch (err) {
-        statusEl.textContent = "ไม่สามารถอัปโหลดไฟล์ได้ กรุณาลองใหม่อีกครั้ง";
+        statusEl.textContent = "เกิดข้อผิดพลาดในการบันทึกหลักฐานลงฐานข้อมูล กรุณาลองใหม่อีกครั้ง";
       } finally {
         btn.disabled = false;
       }
@@ -1718,7 +2304,7 @@
           <td class="text-center">${getStatusBadge(b.status)}</td>
           <td class="text-center">
             ${b.status === "PAID"
-              ? `<button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.82rem;" onclick="openReceiptModal('${escapeHtml(b.id)}')">ใบเสร็จรับเงิน</button>`
+              ? `<button type="button" class="btn btn-outline" style="padding: 5px 14px; font-size: 0.8rem;" onclick="openReceiptModal('${escapeHtml(b.id)}')">ใบเสร็จรับเงิน</button>`
               : "-"}
           </td>
         </tr>
@@ -1775,6 +2361,7 @@
       e.preventDefault();
       const category = document.getElementById("maintCategory").value;
       const description = document.getElementById("maintDesc").value.trim();
+      const btn = document.getElementById("submitMaintBtn");
       if (!description) return;
 
       const reqObj = {
@@ -1787,18 +2374,18 @@
         created_at: new Date().toISOString()
       };
 
-      db.maintenance_requests.unshift(reqObj);
-      saveLocalCache();
-
+      btn.disabled = true;
       try {
-        await sbFetch("maintenance_requests", {
-          method: "POST",
-          body: JSON.stringify(reqObj)
-        });
-      } catch (err) {}
-
-      document.getElementById("maintDesc").value = "";
-      renderMaintenanceList();
+        await sbUpsert("maintenance_requests", reqObj);
+        db.maintenance_requests.unshift(reqObj);
+        saveLocalCache();
+        document.getElementById("maintDesc").value = "";
+        renderMaintenanceList();
+      } catch (err) {
+        alert("ไม่สามารถบันทึกคำร้องลงฐานข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function renderMaintenanceList() {
@@ -1996,9 +2583,17 @@
         .replace(/"/g, "&quot;");
     }
 
+    // Periodic Cross-Browser Sync
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncAllData(false);
+    });
+    setInterval(() => {
+      if (document.visibilityState === "visible") syncAllData(false);
+    }, 20000);
+
     // Boot
     (async function init() {
-      setTheme(localStorage.getItem("voltflow_theme") || "system");
+      setTheme(localStorage.getItem("voltflow_theme") || "dark");
       await syncAllData();
       checkAutoLogin();
     })();
