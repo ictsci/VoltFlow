@@ -1050,73 +1050,6 @@
       }
       .no-print { display: none !important; }
     }
-      .room-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-size: 0.8rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .room-chip strong {
-      color: var(--accent-lime);
-      font-weight: 700;
-    }
-
-    .room-chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .tenant-toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 90;
-      padding: 10px 20px;
-      border-radius: 999px;
-      background: var(--pill-white-bg);
-      color: var(--pill-white-text);
-      font-size: 0.85rem;
-      font-weight: 600;
-      box-shadow: var(--shadow-md);
-    }
-    .bill-timeline {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border-color);
-    }
-
-    .timeline-title {
-      font-family: 'Silkscreen', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .timeline-item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 6px 0;
-      font-size: 0.85rem;
-    }
-
-    .timeline-time {
-      color: var(--text-muted);
-      font-size: 0.76rem;
-    }
   </style>
 </head>
 <body>
@@ -1128,7 +1061,6 @@
         <div class="brand-pill-back">
           <span class="brand-title" id="topProjectName">VoltFlow</span>
           <span class="status-micro-badge">RESIDENT</span>
-          <span class="room-chip hidden" id="topRoomChip"></span>
         </div>
       </div>
       <div class="topbar-actions">
@@ -1137,7 +1069,7 @@
           <button type="button" class="theme-btn" data-theme-val="dark" onclick="setTheme('dark')">มืด</button>
           <button type="button" class="theme-btn" data-theme-val="system" onclick="setTheme('system')">ตามระบบ</button>
         </div>
-        <button type="button" class="btn btn-top" id="refreshBtn" onclick="refreshTenantData(this)">รีเฟรชข้อมูล</button>
+        <button type="button" class="btn btn-top" onclick="syncAllData(true)">รีเฟรช</button>
         <button type="button" class="btn btn-top hidden" id="logoutBtn" onclick="logoutTenant()">ออกจากระบบ</button>
       </div>
     </div>
@@ -1193,7 +1125,7 @@
           <button type="button" class="sticky-link" data-tab-target="tabMaintenance" onclick="navigateSection('tabMaintenance')">แจ้งซ่อมและคำร้อง</button>
           <button type="button" class="sticky-link" data-tab-target="tabChatbot" onclick="navigateSection('tabChatbot')">สอบถามค่าน้ำ-ค่าไฟ</button>
         </div>
-        <button type="button" class="sticky-action-icon" onclick="refreshTenantData(this)" title="อัปเดตข้อมูลล่าสุด" aria-label="อัปเดตข้อมูลล่าสุด">&#8635;</button>
+        <button type="button" class="sticky-action-icon" onclick="syncAllData(true)" title="อัปเดตข้อมูลล่าสุด" aria-label="อัปเดตข้อมูลล่าสุด">&#8635;</button>
       </div>
     </div>
 
@@ -1247,7 +1179,6 @@
                 <div>
                   <div style="font-weight: 600;">ยอดชำระสุทธิ</div>
                   <div style="font-size: 0.84rem; color: var(--text-muted);" id="invDueDateText"></div>
-                <div class="bill-timeline" id="billTimeline"></div>
                 </div>
                 <div class="total-amount" id="invTotalAmount">0.00</div>
               </div>
@@ -1486,8 +1417,6 @@
     </div>
   </div>
 
-  <div id="tenantToast" class="tenant-toast hidden"></div>
-
   <script>
     const SUPABASE_URL = "https://lfnsgchkihyopkvmcqym.supabase.co/rest/v1/";
     const SUPABASE_ANON_KEY = "sb_publishable_hzqHHT8MucM1jefIT5DCug_-GwU9Dt2";
@@ -1554,43 +1483,16 @@
     function loadLocalCache() {
       try {
         const raw = localStorage.getItem(LOCAL_DB_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.workflow_rules) {
-          db.workflow_rules = { ...db.workflow_rules, ...parsed.workflow_rules };
-        }
-        // ใช้ข้อมูลห้อง/บิล/คำร้องจากแคชได้ เฉพาะเมื่อเป็นห้องเดียวกับที่ล็อกอินอยู่เท่านั้น
-        if (currentRoomId && parsed.cache_room_id === currentRoomId) {
-          db.rooms = Array.isArray(parsed.rooms) ? parsed.rooms : [];
-          db.bills = Array.isArray(parsed.bills) ? parsed.bills : [];
-          db.maintenance_requests = Array.isArray(parsed.maintenance_requests) ? parsed.maintenance_requests : [];
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          db = { ...db, ...parsed };
         }
       } catch (e) {}
     }
 
     function saveLocalCache() {
       try {
-        const roomId = currentRoomId;
-        const payload = {
-          cache_room_id: roomId,
-          workflow_rules: db.workflow_rules,
-          rooms: roomId
-            ? db.rooms
-                .filter(r => r.id === roomId)
-                .map(r => ({
-                  id: r.id,
-                  building: r.building,
-                  tenant_name: r.tenant_name,
-                  rent_amount: r.rent_amount,
-                  common_fee: r.common_fee,
-                  water_prev: r.water_prev,
-                  electric_prev: r.electric_prev
-                }))
-            : [],
-          bills: roomId ? db.bills.filter(b => b.room_id === roomId) : [],
-          maintenance_requests: roomId ? db.maintenance_requests.filter(m => m.room_id === roomId) : []
-        };
-        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(payload));
+        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(db));
       } catch (e) {}
     }
 
@@ -1690,229 +1592,85 @@
       }
     }
 
-    // ===== Session, Sync & Refresh (ผู้เช่า) =====
-    const TENANT_SESSION_KEY = "voltflow_tenant_room";
-    const CHAT_GREETING_TEXT = "สวัสดีครับ สามารถสอบถามข้อมูลค่าน้ำประปา ค่าไฟฟ้า เลขมิเตอร์ หรือเปรียบเทียบยอดการใช้งานย้อนหลังของห้องพักได้ทันที";
-    let tenantSessionSeq = 0;
-    let tenantToastTimer = null;
-
-    function showTenantToast(msg) {
-      const el = document.getElementById("tenantToast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(tenantToastTimer);
-      tenantToastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
-    }
-
-    // ล้างหน้าจอทั้งหมดของบัญชีที่ออกจากระบบ (รวมประวัติแชท ใบแจ้งหนี้ ประวัติ และคำร้อง)
-    function resetPortalView() {
-      document.getElementById("noBillNotice").classList.add("hidden");
-      document.getElementById("invoiceContent").classList.add("hidden");
-      document.getElementById("invoiceBreakdownBody").innerHTML = "";
-      document.getElementById("invTitle").textContent = "ใบแจ้งหนี้";
-      document.getElementById("invTotalAmount").textContent = "0.00";
-      document.getElementById("rejectAlert").classList.add("hidden");
-      document.getElementById("paymentCompletedSection").classList.add("hidden");
-      document.getElementById("paymentActionSection").classList.remove("hidden");
-      const recBtn = document.getElementById("viewCurrentReceiptBtn");
-      recBtn.classList.add("hidden");
-      recBtn.dataset.billId = "";
-      document.getElementById("historyTableBody").innerHTML = "";
-      document.getElementById("billTimeline").innerHTML = "";
-      document.getElementById("maintTableBody").innerHTML = "";
-      document.getElementById("maintDesc").value = "";
-      document.getElementById("heroRoomInfo").innerHTML = "";
-      document.getElementById("topRoomChip").classList.add("hidden");
-      document.getElementById("chatInput").value = "";
-      document.getElementById("chatSendBtn").disabled = false;
-      document.getElementById("uploadStatusMsg").classList.add("hidden");
-      document.getElementById("slipFileInput").value = "";
-      document.getElementById("chatMessages").innerHTML = "";
-      appendChatMessage("bot", CHAT_GREETING_TEXT);
-      closeReceiptModal();
-      currentSlideIndex = 0;
-      switchTab("tabInvoice");
-    }
-
-    function resetTenantState() {
-      tenantSessionSeq++;
-      currentRoomId = null;
-      sessionStorage.removeItem(TENANT_SESSION_KEY);
-      db.rooms = [];
-      db.bills = [];
-      db.maintenance_requests = [];
-      if (slideTimer) {
-        clearInterval(slideTimer);
-        slideTimer = null;
-      }
-      saveLocalCache();
-      resetPortalView();
-    }
-
-    function returnToLogin(message = "") {
-      resetTenantState();
-      document.getElementById("portalView").classList.add("hidden");
-      document.getElementById("logoutBtn").classList.add("hidden");
-      document.getElementById("loginView").classList.remove("hidden");
-      const errEl = document.getElementById("loginError");
-      if (message) {
-        errEl.textContent = message;
-        errEl.classList.remove("hidden");
-      } else {
-        errEl.classList.add("hidden");
-      }
-    }
-
     async function syncAllData(manual = false) {
       loadLocalCache();
-      const rid = currentRoomId ? encodeURIComponent(currentRoomId) : null;
-      const safeFetch = path => sbFetch(path).catch(() => null);
+      let successCount = 0;
 
-      const [rulesRes, roomRes, billsRes, maintRes] = await Promise.all([
-        safeFetch("workflow_rules?select=*"),
-        rid ? safeFetch(`rooms?select=*&id=eq.${rid}`) : Promise.resolve(undefined),
-        rid ? safeFetch(`bills?select=*&room_id=eq.${rid}`) : Promise.resolve(undefined),
-        rid ? safeFetch(`maintenance_requests?select=*&room_id=eq.${rid}`) : Promise.resolve(undefined)
+      const [roomsRes, billsRes, rulesRes, maintRes] = await Promise.all([
+        sbFetch("rooms?select=*").then(d => { successCount++; return d; }).catch(() => null),
+        sbFetch("bills?select=*").then(d => { successCount++; return d; }).catch(() => null),
+        sbFetch("workflow_rules?select=*").then(d => { successCount++; return d; }).catch(() => null),
+        sbFetch("maintenance_requests?select=*").then(d => { successCount++; return d; }).catch(() => null)
       ]);
 
-      let ok = true;
-
-      if (Array.isArray(rulesRes) && rulesRes.length > 0) {
-        const row = rulesRes.find(r => String(r.id) === "1") || rulesRes[0];
-        let banners = row.banner_images;
-        if (typeof banners === "string") {
-          try { banners = JSON.parse(banners); } catch (e) { banners = []; }
-        }
-        db.workflow_rules = {
-          ...db.workflow_rules,
-          ...row,
-          banner_images: Array.isArray(banners) ? banners : db.workflow_rules.banner_images
-        };
-      } else if (rulesRes === null) {
-        ok = false;
-      }
-
-      if (currentRoomId) {
-        if (Array.isArray(roomRes)) {
-          if (roomRes.length === 0) {
-            returnToLogin("ไม่พบข้อมูลห้องพักนี้แล้ว กรุณาติดต่อผู้ดูแลระบบ");
-            return false;
-          }
-          db.rooms = roomRes;
-        } else {
-          ok = false;
+      if (successCount > 0) {
+        if (Array.isArray(roomsRes)) {
+          db.rooms = roomsRes.sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
         }
         if (Array.isArray(billsRes)) {
           db.bills = billsRes.sort((a, b) => String(b.billing_month || "").localeCompare(String(a.billing_month || "")));
-        } else {
-          ok = false;
+        }
+        if (Array.isArray(rulesRes) && rulesRes.length > 0) {
+          const existingRow = rulesRes.find(r => String(r.id) === "1") || rulesRes[0];
+          let parsedBanners = existingRow.banner_images;
+          if (typeof parsedBanners === "string") {
+            try { parsedBanners = JSON.parse(parsedBanners); } catch (e) { parsedBanners = []; }
+          }
+          db.workflow_rules = {
+            ...db.workflow_rules,
+            ...existingRow,
+            banner_images: Array.isArray(parsedBanners) ? parsedBanners : db.workflow_rules.banner_images
+          };
         }
         if (Array.isArray(maintRes)) {
           db.maintenance_requests = maintRes.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
-        } else {
-          ok = false;
         }
-
-        if (!db.rooms.some(r => r.id === currentRoomId)) {
-          returnToLogin("ไม่สามารถโหลดข้อมูลห้องพักได้ กรุณาลองใหม่อีกครั้ง");
-          return false;
-        }
+        saveLocalCache();
       }
-
-      saveLocalCache();
       renderPortal();
-      if (manual) {
-        showTenantToast(ok ? "อัปเดตข้อมูลล่าสุดแล้ว" : "เชื่อมต่อไม่ได้ กำลังแสดงข้อมูลที่บันทึกไว้");
-      }
-      return ok;
-    }
-
-    async function refreshTenantData(btn) {
-      if (btn) btn.disabled = true;
-      try {
-        await syncAllData(true);
-      } finally {
-        if (btn) btn.disabled = false;
-      }
     }
 
     window.addEventListener("storage", (e) => {
-      if (e.key === LOCAL_DB_KEY && currentRoomId) {
+      if (e.key === LOCAL_DB_KEY) {
         loadLocalCache();
         renderPortal();
       }
     });
 
-    // ตรวจสอบรหัสห้องและ PIN กับฐานข้อมูล (ดึงเฉพาะห้องที่ระบุ)
-    async function verifyRoomCredentials(roomVal, pinVal) {
-      if (!roomVal || !pinVal) return { error: "invalid" };
-      let rows = null;
-      try {
-        rows = await sbFetch(`rooms?select=*&id=ilike.${encodeURIComponent(roomVal)}`);
-      } catch (e) {
-        return { error: "network" };
-      }
-      if (!Array.isArray(rows)) return { error: "network" };
-      const room = rows.find(r =>
-        String(r.id).toLowerCase() === roomVal.toLowerCase() && String(r.pin) === String(pinVal)
-      );
-      return room ? { room } : { error: "invalid" };
-    }
-
-    // เริ่มเซสชันของห้องใหม่ทุกครั้ง: ล้างข้อมูลและแชทของบัญชีก่อนหน้าก่อนเสมอ
-    async function startTenantSession(room) {
-      resetTenantState();
-      currentRoomId = room.id;
-      sessionStorage.setItem(TENANT_SESSION_KEY, room.id);
-      db.rooms = [room];
-      showPortal();
-      await syncAllData(false);
-    }
-
-    async function checkAutoLogin() {
+    // Magic Link & Session Authentication
+    function checkAutoLogin() {
       const params = new URLSearchParams(window.location.search);
-      const token = params.get("token");
       const qRoom = params.get("room");
       const qPin = params.get("pin");
+      const token = params.get("token");
 
-      // ลิงก์จากหลังบ้านแอดมิน: เปิดแล้วเข้าใช้งานทันที ไม่ต้องกรอก PIN
-      if (token || (qRoom && qPin)) {
-        let roomVal = qRoom || "";
-        let pinVal = qPin || "";
-        if (token) {
-          try {
-            const decoded = atob(token).split(":");
-            if (decoded.length === 2) {
-              roomVal = decoded[0];
-              pinVal = decoded[1];
-            }
-          } catch (e) {}
-        }
-        // ลบ PIN ออกจากแถบที่อยู่ทันที เพื่อไม่ให้ค้างในประวัติการเข้าชม
-        window.history.replaceState({}, document.title, window.location.pathname);
-
-        const result = await verifyRoomCredentials(roomVal.trim(), pinVal.trim());
-        if (result.room) {
-          await startTenantSession(result.room);
-          return;
-        }
-        returnToLogin(
-          result.error === "network"
-            ? "ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่อีกครั้ง"
-            : "ลิงก์เข้าใช้งานไม่ถูกต้องหรือหมดอายุ กรุณาเข้าสู่ระบบด้วยรหัสห้องพัก"
-        );
-        return;
+      if (token) {
+        try {
+          const decoded = atob(token).split(":");
+          if (decoded.length === 2 && authenticateRoom(decoded[0], decoded[1])) return;
+        } catch (e) {}
       }
 
-      // กลับเข้าใช้งานต่อจากเซสชันเดิมในแท็บเดียวกัน (เช่น รีเฟรชหน้า)
-      const savedRoom = sessionStorage.getItem(TENANT_SESSION_KEY);
-      if (savedRoom) {
+      if (qRoom && qPin) {
+        if (authenticateRoom(qRoom.trim(), qPin.trim())) return;
+      }
+
+      const savedRoom = sessionStorage.getItem("voltflow_tenant_room");
+      if (savedRoom && db.rooms.some(r => r.id === savedRoom)) {
         currentRoomId = savedRoom;
-        loadLocalCache();
-        if (db.rooms.some(r => r.id === savedRoom)) showPortal();
-        await syncAllData(false);
-        if (currentRoomId && db.rooms.some(r => r.id === currentRoomId)) showPortal();
+        showPortal();
       }
+    }
+
+    function authenticateRoom(roomId, pin) {
+      const room = db.rooms.find(r => r.id.toLowerCase() === roomId.toLowerCase() && String(r.pin) === String(pin));
+      if (room) {
+        currentRoomId = room.id;
+        sessionStorage.setItem("voltflow_tenant_room", room.id);
+        showPortal();
+        return true;
+      }
+      return false;
     }
 
     async function handleLogin(e) {
@@ -1921,26 +1679,22 @@
       const pinVal = document.getElementById("loginPin").value.trim();
       const errEl = document.getElementById("loginError");
 
-      const result = await verifyRoomCredentials(roomVal, pinVal);
-      if (result.room) {
-        document.getElementById("loginPin").value = "";
+      await syncAllData(false);
+      if (authenticateRoom(roomVal, pinVal)) {
         errEl.classList.add("hidden");
-        await startTenantSession(result.room);
-        return;
+      } else {
+        errEl.textContent = "รหัสห้องพักหรือรหัส PIN ไม่ถูกต้อง";
+        errEl.classList.remove("hidden");
       }
-      errEl.textContent = result.error === "network"
-        ? "ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่อีกครั้ง"
-        : "รหัสห้องพักหรือรหัส PIN ไม่ถูกต้อง";
-      errEl.classList.remove("hidden");
     }
 
     function logoutTenant() {
-      resetTenantState();
+      currentRoomId = null;
+      sessionStorage.removeItem("voltflow_tenant_room");
       document.getElementById("portalView").classList.add("hidden");
       document.getElementById("logoutBtn").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
-      document.getElementById("loginError").classList.add("hidden");
-      window.scrollTo({ top: 0 });
+      if (slideTimer) clearInterval(slideTimer);
     }
 
     function showPortal() {
@@ -2032,15 +1786,7 @@
       if (!room) return;
 
       document.getElementById("heroTitle").textContent = projectName;
-      document.getElementById("heroRoomInfo").innerHTML = `
-        <div class="room-chip-row">
-          <span class="room-chip">ห้อง <strong>${escapeHtml(room.id)}</strong></span>
-          <span class="room-chip">อาคาร ${escapeHtml(room.building || "-")}</span>
-          <span class="room-chip">ผู้เช่า ${escapeHtml(room.tenant_name || "ผู้พักอาศัย")}</span>
-        </div>`;
-      const topChip = document.getElementById("topRoomChip");
-      topChip.textContent = `ห้อง ${room.id} · ${room.building || "-"}`;
-      topChip.classList.remove("hidden");
+      document.getElementById("heroRoomInfo").textContent = `ห้อง ${room.id} (${room.building}) | ${room.tenant_name || "ผู้พักอาศัย"}`;
       renderBannerSlider();
 
       const roomBills = db.bills
@@ -2061,91 +1807,11 @@
       }
     }
 
-    // ===== รายละเอียดมิเตอร์และประวัติการทำงานของบิล =====
-    function fmtNum(v) {
-      return String(Number(v || 0));
-    }
-
-    function getBillRates(bill) {
-      const rules = db.workflow_rules;
-      return {
-        waterRate: Number(bill.water_rate ?? rules.water_rate ?? 0),
-        waterMin: Number(bill.water_min_charge ?? rules.water_min_charge ?? 0),
-        electricRate: Number(bill.electric_rate ?? rules.electric_rate ?? 0)
-      };
-    }
-
-    function meterDetailHtml(bill, kind) {
-      const rates = getBillRates(bill);
-      if (kind === "water") {
-        const units = Number(bill.water_units || 0);
-        const minApplied = Number(bill.water_amount) === rates.waterMin && units * rates.waterRate < rates.waterMin;
-        const lines = [
-          `มิเตอร์ก่อนจด: ${fmtNum(bill.water_prev)}`,
-          `มิเตอร์หลังจด: ${fmtNum(bill.water_curr)}`,
-          `ใช้ ${fmtNum(units)} หน่วย (${fmtNum(rates.waterRate)} บาท/หน่วย)`
-        ];
-        if (minApplied) lines.push(`คิดตามอัตราขั้นต่ำ (${fmtNum(rates.waterMin)} บาท)`);
-        return lines.join("<br>");
-      }
-      const units = Number(bill.electric_units || 0);
-      return [
-        `มิเตอร์ก่อนจด: ${fmtNum(bill.electric_prev)}`,
-        `มิเตอร์หลังจด: ${fmtNum(bill.electric_curr)}`,
-        `ใช้ ${fmtNum(units)} หน่วย (${fmtNum(rates.electricRate)} บาท/หน่วย)`
-      ].join("<br>");
-    }
-
-    function slipStatusText(sv) {
-      switch (sv.status) {
-        case "VERIFIED": return "ตรวจสอบอัตโนมัติผ่าน ยอดชำระครบถ้วน";
-        case "FAILED": return `ยืนยันไม่ผ่าน: ${sv.message || ""}`;
-        case "DUPLICATE": return "สลิปซ้ำ ส่งให้ผู้ดูแลตรวจสอบ";
-        case "PENDING": return `รอธนาคารประมวลผล: ${sv.message || ""}`;
-        default: return "ส่งให้ผู้ดูแลตรวจสอบ";
-      }
-    }
-
-    function renderBillTimeline(bill) {
-      const box = document.getElementById("billTimeline");
-      const events = [];
-      if (bill.created_at) {
-        events.push({ t: bill.created_at, text: `ออกใบแจ้งหนี้ประจำเดือน ${bill.billing_month} (บันทึกเลขมิเตอร์แล้ว)` });
-      }
-      const sv = bill.slip_verify_data;
-      if (sv && sv.checked_at) {
-        events.push({ t: sv.checked_at, text: `ตรวจสอบสลิปการโอน: ${slipStatusText(sv)}` });
-      }
-      if (bill.reject_reason) {
-        events.push({ t: null, text: `หลักฐานถูกปฏิเสธ: ${bill.reject_reason}` });
-      }
-      if (bill.status === "PAID" && bill.paid_at) {
-        events.push({ t: bill.paid_at, text: "ยืนยันการชำระเงินแล้ว ออกใบเสร็จรับเงินอิเล็กทรอนิกส์" });
-      }
-      if (bill.status === "OVERDUE") {
-        events.push({ t: null, text: `เกินกำหนดชำระ (ครบกำหนด ${bill.due_date})` });
-      }
-      events.sort((a, b) => String(a.t || "").localeCompare(String(b.t || "")));
-
-      if (!events.length) {
-        box.innerHTML = "";
-        return;
-      }
-      box.innerHTML = `
-        <div class="timeline-title">ประวัติการทำงานของระบบ</div>
-        ${events.map(ev => `
-          <div class="timeline-item">
-            <span class="timeline-time">${ev.t ? escapeHtml(new Date(ev.t).toLocaleString("th-TH")) : "-"}</span>
-            <span class="timeline-text">${escapeHtml(ev.text)}</span>
-          </div>`).join("")}`;
-    }
-
     function renderLatestInvoice(bill) {
       const noBill = document.getElementById("noBillNotice");
       const content = document.getElementById("invoiceContent");
 
       if (!bill) {
-        document.getElementById("billTimeline").innerHTML = "";
         noBill.classList.remove("hidden");
         content.classList.add("hidden");
         return;
@@ -2165,11 +1831,32 @@
         rejectEl.classList.add("hidden");
       }
 
+      const minCharge = Number(db.workflow_rules.water_min_charge || 0);
+      const waterRate = Number(db.workflow_rules.water_rate || 0);
+      const calcWater = Number(bill.water_units) * waterRate;
+      const isMinApplied = Number(bill.water_amount) > calcWater && Number(bill.water_amount) === minCharge;
+
       const rows = [
-        { name: "ค่าเช่าห้องพักพื้นฐาน", detail: "รายเดือน", amount: Number(bill.rent_amount) },
-        { name: "ค่าบริการส่วนกลาง", detail: "รายเดือน", amount: Number(bill.common_fee) },
-        { name: "ค่าน้ำประปา", detail: meterDetailHtml(bill, "water"), amount: Number(bill.water_amount) },
-        { name: "ค่าไฟฟ้า", detail: meterDetailHtml(bill, "electric"), amount: Number(bill.electric_amount) }
+        {
+          name: "ค่าเช่าห้องพักพื้นฐาน",
+          detail: "รายเดือน",
+          amount: Number(bill.rent_amount)
+        },
+        {
+          name: "ค่าบริการส่วนกลาง",
+          detail: "รายเดือน",
+          amount: Number(bill.common_fee)
+        },
+        {
+          name: isMinApplied ? `ค่าน้ำประปา (คิดอัตราขั้นต่ำ ${minCharge.toFixed(2)} บาท)` : "ค่าน้ำประปา",
+          detail: `มิเตอร์ ${bill.water_prev} - ${bill.water_curr} (${bill.water_units} หน่วย)`,
+          amount: Number(bill.water_amount)
+        },
+        {
+          name: "ค่าไฟฟ้า",
+          detail: `มิเตอร์ ${bill.electric_prev} - ${bill.electric_curr} (${bill.electric_units} หน่วย)`,
+          amount: Number(bill.electric_amount)
+        }
       ];
 
       if (Number(bill.late_fee) > 0) {
@@ -2190,7 +1877,6 @@
 
       document.getElementById("invDueDateText").textContent = `ครบกำหนดชำระ: ${bill.due_date}`;
       document.getElementById("invTotalAmount").textContent = `${formatCurrency(bill.total_amount)} บาท`;
-      renderBillTimeline(bill);
 
       const payAction = document.getElementById("paymentActionSection");
       const payDone = document.getElementById("paymentCompletedSection");
@@ -2555,44 +2241,33 @@
       });
     }
 
-    // ส่งสลิปไปยังฟังก์ชันตรวจสอบฝั่งเซิร์ฟเวอร์ (ฟังก์ชันจะตรวจกับ SlipOK และอัปเดตสถานะบิลให้เอง)
-    const VERIFY_SLIP_URL = `${SUPABASE_BASE_URL}/functions/v1/verify-slip`;
-
     async function uploadAndVerifySlip() {
       const fileInput = document.getElementById("slipFileInput");
       const statusEl = document.getElementById("uploadStatusMsg");
       const btn = document.getElementById("submitSlipBtn");
 
-      const showStatus = (text, isError) => {
-        statusEl.textContent = text;
-        statusEl.classList.remove("hidden");
-        statusEl.classList.toggle("alert-danger", Boolean(isError));
-      };
-
       if (!fileInput.files || !fileInput.files[0]) {
-        showStatus("กรุณาเลือกไฟล์ภาพสลิปการโอนเงิน", true);
+        statusEl.textContent = "กรุณาเลือกไฟล์ภาพสลิปการโอนเงิน";
+        statusEl.classList.remove("hidden");
         return;
       }
 
       const roomBills = db.bills
         .filter(b => b.room_id === currentRoomId)
-        .sort((a, b) => String(b.billing_month || "").localeCompare(String(a.billing_month || "")));
+        .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
       const bill = roomBills[0];
       if (!bill) return;
-      if (bill.status === "PAID") {
-        showStatus("ใบแจ้งหนี้ประจำเดือนนี้ชำระเรียบร้อยแล้ว", false);
-        return;
-      }
 
-      const sessionAtStart = tenantSessionSeq;
       btn.disabled = true;
-      showStatus("กำลังตรวจสอบสลิปการโอนเงินอัตโนมัติ...", false);
+      statusEl.textContent = "กำลังประมวลผลและอัปโหลดหลักฐานการโอนเงิน...";
+      statusEl.classList.remove("hidden");
 
       try {
         const { blob, dataUrl } = await compressImageCanvas(fileInput.files[0]);
         const fileName = `${bill.id}_${Date.now()}.jpg`;
         let finalSlipUrl = dataUrl;
 
+        // Upload to Supabase Storage (payment-slips)
         try {
           const storageRes = await fetch(`${SUPABASE_BASE_URL}/storage/v1/object/payment-slips/${fileName}`, {
             method: "POST",
@@ -2609,60 +2284,58 @@
           }
         } catch (storageErr) {}
 
-        let result = null;
-        try {
-          const form = new FormData();
-          form.append("bill_id", bill.id);
-          form.append("files", blob, fileName);
-          form.append("slip_url", finalSlipUrl);
-          const res = await fetch(VERIFY_SLIP_URL, {
-            method: "POST",
-            headers: {
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-            },
-            body: form
-          });
-          result = await res.json().catch(() => null);
-        } catch (netErr) {
-          result = null;
+        // Slip Verification API (configured in Admin)
+        let verifyResult = null;
+        let autoApproved = false;
+        const slipEndpoint = (db.workflow_rules.slip_api_endpoint || "").trim();
+        const slipApiKey = (db.workflow_rules.slip_api_key || "").trim();
+
+        if (slipEndpoint && slipApiKey) {
+          try {
+            const fd = new FormData();
+            fd.append("files", blob, fileName);
+            fd.append("amount", Number(bill.total_amount).toFixed(2));
+            const verifyRes = await fetch(slipEndpoint, {
+              method: "POST",
+              headers: {
+                "Authorization": `Bearer ${slipApiKey}`,
+                "x-authorization": slipApiKey
+              },
+              body: fd
+            });
+            if (verifyRes.ok) {
+              verifyResult = await verifyRes.json();
+              const verifiedAmount = Number(verifyResult?.data?.amount || verifyResult?.amount || 0);
+              if (verifiedAmount >= Number(bill.total_amount) && db.workflow_rules.rpa_auto_receipt) {
+                autoApproved = true;
+              }
+            }
+          } catch (apiErr) {
+            verifyResult = { status: "API_UNREACHABLE" };
+          }
         }
 
-        if (sessionAtStart !== tenantSessionSeq) return;
+        const updates = {
+          slip_url: finalSlipUrl,
+          slip_verify_data: verifyResult,
+          reject_reason: "",
+          status: autoApproved ? "PAID" : "SLIP_SUBMITTED",
+          receipt_no: autoApproved ? `REC-${bill.billing_month.replace("-", "")}-${bill.room_id}` : bill.receipt_no,
+          paid_at: autoApproved ? new Date().toISOString() : bill.paid_at
+        };
 
-        if (!result || !result.outcome) {
-          // ฟังก์ชันตรวจสลิปเข้าไม่ถึง: เก็บหลักฐานไว้ให้ผู้ดูแลตรวจสอบ
-          await sbPatch("bills", `id=eq.${encodeURIComponent(bill.id)}`, {
-            slip_url: finalSlipUrl,
-            status: "SLIP_SUBMITTED",
-            reject_reason: "",
-            slip_verify_data: { status: "UNREACHABLE", message: "ระบบตรวจสลิปอัตโนมัติไม่พร้อมชั่วคราว", checked_at: new Date().toISOString() }
-          });
-          await syncAllData(false);
-          fileInput.value = "";
-          showStatus("รับหลักฐานการโอนเงินแล้ว ระบบตรวจสอบอัตโนมัติไม่พร้อมชั่วคราว ผู้ดูแลจะตรวจสอบให้โดยเร็ว", false);
-          return;
-        }
+        await sbPatch("bills", `id=eq.${encodeURIComponent(bill.id)}`, updates);
 
-        // ดึงสถานะล่าสุดจากฐานข้อมูล (ฟังก์ชันเป็นผู้อัปเดตให้แล้ว)
-        await syncAllData(false);
-        fileInput.value = "";
+        const idx = db.bills.findIndex(b => b.id === bill.id);
+        if (idx !== -1) db.bills[idx] = { ...db.bills[idx], ...updates };
+        saveLocalCache();
 
-        if (result.outcome === "VERIFIED") {
-          showStatus("ตรวจสอบสลิปสำเร็จ ยอดชำระครบถ้วนแล้ว สถานะใบแจ้งหนี้เป็นชำระแล้ว", false);
-        } else if (result.outcome === "PENDING") {
-          showStatus(`${result.message} กรุณาส่งสลิปอีกครั้งภายหลัง`, true);
-        } else if (result.outcome === "FAILED" || result.outcome === "DUPLICATE") {
-          showStatus(`ยืนยันสลิปอัตโนมัติไม่ผ่าน: ${result.message} ส่งให้ผู้ดูแลตรวจสอบแล้ว`, true);
-        } else {
-          showStatus("รับหลักฐานการโอนเงินแล้ว ผู้ดูแลจะตรวจสอบให้โดยเร็ว", false);
-        }
+        statusEl.classList.add("hidden");
+        renderPortal();
       } catch (err) {
-        if (sessionAtStart === tenantSessionSeq) {
-          showStatus("เกิดข้อผิดพลาดในการบันทึกหลักฐานการโอนเงิน กรุณาลองใหม่อีกครั้ง", true);
-        }
+        statusEl.textContent = "เกิดข้อผิดพลาดในการบันทึกหลักฐานลงฐานข้อมูล กรุณาลองใหม่อีกครั้ง";
       } finally {
-        if (sessionAtStart === tenantSessionSeq) btn.disabled = false;
+        btn.disabled = false;
       }
     }
 
@@ -2712,8 +2385,8 @@
       const items = [
         { name: "ค่าเช่าห้องพักพื้นฐาน", detail: "รายเดือน", amt: bill.rent_amount },
         { name: "ค่าบริการส่วนกลาง", detail: "รายเดือน", amt: bill.common_fee },
-        { name: "ค่าน้ำประปา", detail: meterDetailHtml(bill, "water"), amt: bill.water_amount },
-        { name: "ค่าไฟฟ้า", detail: meterDetailHtml(bill, "electric"), amt: bill.electric_amount }
+        { name: "ค่าน้ำประปา", detail: `${bill.water_prev} - ${bill.water_curr} (${bill.water_units} หน่วย)`, amt: bill.water_amount },
+        { name: "ค่าไฟฟ้า", detail: `${bill.electric_prev} - ${bill.electric_curr} (${bill.electric_units} หน่วย)`, amt: bill.electric_amount }
       ];
       if (Number(bill.late_fee) > 0) {
         items.push({ name: "ค่าปรับชำระล่าช้า", detail: "-", amt: bill.late_fee });
@@ -2815,18 +2488,20 @@
     }
 
     async function getCandidateModels(apiKey) {
-      // รุ่นที่ใช้ตอบข้อความได้เท่านั้น (ตัดรุ่นเสียง TTS, ภาพ, แบบเรียลไทม์ และรุ่นอื่นที่ไม่ใช่ข้อความออก)
-      const defaults = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
-      const EXCLUDED = /tts|audio|live|native|image|imagen|veo|embedding|aqa|robotics|computer-use|gemma|learnlm/i;
+      const defaults = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
         if (!res.ok) return defaults;
         const json = await res.json();
         const models = Array.isArray(json.models) ? json.models : [];
         const available = models
-          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-          .map(m => String(m.name || "").replace(/^models\//, ""))
-          .filter(n => /^gemini-/i.test(n) && !EXCLUDED.test(n));
+          .filter(m =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes("generateContent") &&
+            /gemini-/i.test(m.name) &&
+            !/embedding|imagen|veo|aqa/i.test(m.name)
+          )
+          .map(m => m.name.replace(/^models\//, ""));
         const merged = [...defaults];
         for (const m of available) {
           if (!merged.includes(m)) merged.push(m);
@@ -2842,127 +2517,100 @@
       const input = document.getElementById("chatInput");
       const sendBtn = document.getElementById("chatSendBtn");
       const question = input.value.trim();
-      if (!question || !currentRoomId) return;
+      if (!question) return;
 
-      // ป้องกันคำตอบเก่าไปแสดงในบัญชีใหม่ ถ้ามีการออกจากระบบระหว่างรอคำตอบ
-      const sessionAtStart = tenantSessionSeq;
-      const say = (role, text) => {
-        if (sessionAtStart === tenantSessionSeq) appendChatMessage(role, text);
-      };
-
-      say("user", question);
+      appendChatMessage("user", question);
       input.value = "";
       sendBtn.disabled = true;
 
+      loadLocalCache();
       try {
-        // ดึงข้อมูลล่าสุดก่อนตอบ เพื่อให้ตัวเลขตรงกับค่าที่ตั้งไว้และใบแจ้งหนี้ปัจจุบัน
-        await syncAllData(false);
-        if (sessionAtStart !== tenantSessionSeq) return;
-
-        const rules = db.workflow_rules;
-        const apiKey = String(rules.gemini_api_key || "").trim().replace(/^["']|["']$/g, "");
-        if (!apiKey) {
-          say("bot", "ระบบผู้ช่วยอัตโนมัติยังไม่ได้กำหนดคีย์ API กรุณาติดต่อผู้ดูแลระบบ");
-          return;
+        const latestRules = await sbFetch("workflow_rules?select=*");
+        if (Array.isArray(latestRules) && latestRules.length > 0) {
+          const existingRow = latestRules.find(r => String(r.id) === "1") || latestRules[0];
+          db.workflow_rules = { ...db.workflow_rules, ...existingRow };
+          saveLocalCache();
         }
+      } catch (syncErr) {}
 
-        const room = db.rooms.find(r => r.id === currentRoomId);
-        if (!room) {
-          say("bot", "ไม่พบข้อมูลห้องพัก กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
-          return;
-        }
+      const apiKey = String(db.workflow_rules.gemini_api_key || "").trim().replace(/^["']|["']$/g, "");
+      if (!apiKey) {
+        appendChatMessage("bot", "ระบบผู้ช่วยอัตโนมัติยังไม่ได้กำหนดคีย์ API กรุณาติดต่อผู้ดูแลระบบ");
+        sendBtn.disabled = false;
+        return;
+      }
 
-        const roomBills = db.bills
-          .filter(b => b.room_id === currentRoomId)
-          .sort((a, b) => String(b.billing_month || "").localeCompare(String(a.billing_month || "")));
+      const room = db.rooms.find(r => r.id === currentRoomId);
+      const roomBills = db.bills
+        .filter(b => b.room_id === currentRoomId)
+        .sort((a, b) => b.billing_month.localeCompare(a.billing_month));
 
-        const contextData = {
-          room: {
-            id: room.id,
-            building: room.building || "",
-            tenant_name: room.tenant_name || ""
-          },
-          tariff: {
-            water_rate_per_unit_baht: Number(rules.water_rate || 0),
-            water_minimum_charge_baht: Number(rules.water_min_charge || 0),
-            electric_rate_per_unit_baht: Number(rules.electric_rate || 0),
-            late_fee_per_day_baht: Number(rules.late_fee_per_day || 0),
-            due_day_of_month: Number(rules.due_day || 5)
-          },
-          calculation_rules: [
-            "หน่วยที่ใช้ = เลขมิเตอร์ครั้งนี้ - เลขมิเตอร์ครั้งก่อน",
-            "ค่าน้ำ = ถ้าใช้น้ำมากกว่า 0 หน่วย ให้ใช้ค่ามากกว่าระหว่าง (หน่วยที่ใช้ x อัตราต่อหน่วย) กับค่าขั้นต่ำ ถ้าใช้ 0 หน่วย คิดค่าขั้นต่ำ",
-            "ค่าไฟ = หน่วยที่ใช้ x อัตราต่อหน่วย",
-            "ยอดรวม = ค่าเช่า + ค่าบริการส่วนกลาง + ค่าน้ำ + ค่าไฟ + ค่าปรับ"
-          ],
-          bills_history: roomBills.map(b => ({
-            month: b.billing_month,
-            due_date: b.due_date,
-            water_prev: b.water_prev,
-            water_curr: b.water_curr,
-            water_units: b.water_units,
-            water_amount: b.water_amount,
-            electric_prev: b.electric_prev,
-            electric_curr: b.electric_curr,
-            electric_units: b.electric_units,
-            electric_amount: b.electric_amount,
-            rent_amount: b.rent_amount,
-            common_fee: b.common_fee,
-            late_fee: b.late_fee,
-            total_amount: b.total_amount,
-            status: b.status
-          }))
-        };
+      const contextData = {
+        room_id: room.id,
+        building: room.building,
+        tariff: {
+          water_rate_per_unit: db.workflow_rules.water_rate,
+          water_minimum_charge: db.workflow_rules.water_min_charge,
+          electric_rate_per_unit: db.workflow_rules.electric_rate
+        },
+        bills_history: roomBills.map(b => ({
+          month: b.billing_month,
+          water_prev: b.water_prev,
+          water_curr: b.water_curr,
+          water_units: b.water_units,
+          water_amount: b.water_amount,
+          electric_prev: b.electric_prev,
+          electric_curr: b.electric_curr,
+          electric_units: b.electric_units,
+          electric_amount: b.electric_amount,
+          rent_amount: b.rent_amount,
+          common_fee: b.common_fee,
+          late_fee: b.late_fee,
+          total_amount: b.total_amount,
+          status: b.status,
+          due_date: b.due_date
+        }))
+      };
 
-        const systemInstruction = [
-          "คุณคือผู้ช่วยอัตโนมัติด้านข้อมูลค่าน้ำประปา ค่าไฟฟ้า และใบแจ้งหนี้ของหอพัก",
-          "กฎข้อบังคับ:",
-          "1. ตอบคำถามเฉพาะเรื่องค่าน้ำ ค่าไฟฟ้า เลขมิเตอร์ อัตราค่าบริการ การเปรียบเทียบการใช้งานระหว่างเดือน และยอดใบแจ้งหนี้ของห้องพักนี้เท่านั้น",
-          "2. หากผู้ใช้ถามเรื่องอื่นที่ไม่เกี่ยวข้อง ให้ปฏิเสธอย่างสุภาพและแจ้งขอบเขตการให้บริการ",
-          "3. ใช้เฉพาะตัวเลขที่อยู่ในข้อมูลด้านล่างเท่านั้น ห้ามประมาณการหรือเดาตัวเลขที่ไม่มีในข้อมูล",
-          "4. ยอดเงินและหน่วยต้องตรงกับ bills_history และ tariff ทุกประการ หากถามวิธีคำนวณ ให้แสดงสูตรพร้อมตัวเลขจริงของห้องนี้",
-          "5. หากไม่มีข้อมูลใบแจ้งหนี้ ให้แจ้งว่ายังไม่มีข้อมูลการใช้งานในระบบ",
-          "6. ใช้ภาษาไทยแบบทางการ กระชับ ชัดเจน และห้ามใช้อีโมจิโดยเด็ดขาด",
-          `ข้อมูลของห้องพักปัจจุบัน: ${JSON.stringify(contextData)}`
-        ].join("\n");
+      const systemInstruction = [
+        "คุณคือผู้ช่วยอัตโนมัติด้านข้อมูลค่าน้ำประปา ค่าไฟฟ้า และใบแจ้งหนี้ของหอพัก",
+        "กฎข้อบังคับ:",
+        "1. ตอบคำถามเฉพาะเรื่องค่าน้ำ ค่าไฟฟ้า เลขมิเตอร์ อัตราค่าบริการ การเปรียบเทียบการใช้งานระหว่างเดือน และยอดใบแจ้งหนี้ของห้องพักนี้เท่านั้น",
+        "2. หากผู้ใช้ถามเรื่องอื่นที่ไม่เกี่ยวข้อง ให้ปฏิเสธอย่างสุภาพและแจ้งขอบเขตการให้บริการ",
+        "3. ใช้ภาษาไทยแบบทางการ กระชับ ชัดเจน และห้ามใช้อีโมจิโดยเด็ดขาด",
+        `ข้อมูลของห้องพักปัจจุบัน: ${JSON.stringify(contextData)}`
+      ].join("\n");
 
+      try {
         const candidateModels = await getCandidateModels(apiKey);
         let response = null;
         let data = {};
 
         for (const modelName of candidateModels) {
-          try {
-            response = await callGeminiModel(modelName, apiKey, systemInstruction, question);
-          } catch (netErr) {
-            response = null;
-            continue;
-          }
+          response = await callGeminiModel(modelName, apiKey, systemInstruction, question);
           data = await response.json().catch(() => ({}));
           if (response.ok) break;
-          if (response.status === 401 || response.status === 403) break;
+          if (response.status === 400 || response.status === 403) break;
         }
-
-        if (sessionAtStart !== tenantSessionSeq) return;
 
         if (!response || !response.ok) {
           const apiErrMsg = data?.error?.message || `HTTP ${response ? response.status : "ERROR"}`;
-          if (response && (response.status === 400 || response.status === 401 || response.status === 403)) {
-            say("bot", `ไม่สามารถยืนยันตัวตนกับ Google AI Studio API ได้ (${apiErrMsg}) กรุณาตรวจสอบความถูกต้องของ API Key ในระบบผู้ดูแล`);
+          if (response && (response.status === 400 || response.status === 403)) {
+            appendChatMessage("bot", `ไม่สามารถยืนยันตัวตนกับ Google AI Studio API ได้ (${apiErrMsg}) กรุณาตรวจสอบความถูกต้องของ API Key ในระบบผู้ดูแล`);
           } else if (response && (response.status === 503 || response.status === 429)) {
-            say("bot", `ขณะนี้เซิร์ฟเวอร์ AI มีผู้ใช้งานหนาแน่นชั่วคราว (${apiErrMsg}) กรุณาส่งคำถามใหม่อีกครั้งในอีกสักครู่`);
+            appendChatMessage("bot", `ขณะนี้เซิร์ฟเวอร์ AI มีผู้ใช้งานหนาแน่นชั่วคราว (${apiErrMsg}) กรุณาส่งคำถามใหม่อีกครั้งในอีกสักครู่`);
           } else {
-            say("bot", `เกิดข้อผิดพลาดในการเชื่อมต่อบริการผู้ช่วยอัตโนมัติ: ${apiErrMsg}`);
+            appendChatMessage("bot", `เกิดข้อผิดพลาดในการเชื่อมต่อบริการผู้ช่วยอัตโนมัติ: ${apiErrMsg}`);
           }
           return;
         }
 
-        const parts = data?.candidates?.[0]?.content?.parts || [];
-        const reply = parts.map(p => p.text || "").join("").trim();
-        say("bot", reply || "ไม่สามารถประมวลผลคำตอบได้ในขณะนี้ กรุณาลองถามใหม่อีกครั้ง");
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "ไม่สามารถประมวลผลคำตอบได้ในขณะนี้";
+        appendChatMessage("bot", reply);
       } catch (err) {
-        say("bot", "เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง");
+        appendChatMessage("bot", "เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง");
       } finally {
-        if (sessionAtStart === tenantSessionSeq) sendBtn.disabled = false;
+        sendBtn.disabled = false;
       }
     }
 
@@ -2999,8 +2647,8 @@
     // Boot
     (async function init() {
       setTheme(localStorage.getItem("voltflow_theme") || "dark");
-      await syncAllData(false);
-      await checkAutoLogin();
+      await syncAllData();
+      checkAutoLogin();
     })();
   </script>
 </body>
