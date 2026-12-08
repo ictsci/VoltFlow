@@ -1505,18 +1505,79 @@
       };
       const res = await fetch(`${SUPABASE_URL}${path}`, { ...options, headers });
       const text = await res.text();
+      let parsed = null;
+      try {
+        parsed = text ? JSON.parse(text) : null;
+      } catch (e) {}
+
       if (!res.ok) {
-        const err = new Error(`HTTP ${res.status}: ${text}`);
+        const err = new Error(parsed?.message || `HTTP ${res.status}`);
         err.status = res.status;
         err.body = text;
+        err.parsed = parsed;
         throw err;
       }
-      return text ? JSON.parse(text) : null;
+      return parsed;
     }
 
-    async function sbUpsert(table, rowObj) {
+    function adaptPayloadToSchemaError(cleanPayload, err) {
+      const rawMsg = `${err?.parsed?.message || ""} ${err?.parsed?.details || ""} ${err?.body || ""}`;
+
+      const colMatch = rawMsg.match(/Could not find the '([^']+)' column/) ||
+                       rawMsg.match(/column "([^"]+)" of relation "[^"]+" does not exist/) ||
+                       rawMsg.match(/column "([^"]+)" does not exist/);
+      if (colMatch && colMatch[1] && Object.prototype.hasOwnProperty.call(cleanPayload, colMatch[1])) {
+        delete cleanPayload[colMatch[1]];
+        return true;
+      }
+
+      if (/invalid input syntax for type (bigint|integer|uuid)/i.test(rawMsg) && Object.prototype.hasOwnProperty.call(cleanPayload, "id")) {
+        delete cleanPayload.id;
+        return true;
+      }
+
+      if (/banner_images/i.test(rawMsg) && Array.isArray(cleanPayload.banner_images)) {
+        cleanPayload.banner_images = JSON.stringify(cleanPayload.banner_images);
+        return true;
+      }
+
+      return false;
+    }
+
+    async function sbPatch(table, filterQuery, updatesObj) {
+      const cleanPayload = { ...updatesObj };
+      for (let attempt = 0; attempt < 25; attempt++) {
+        if (Object.keys(cleanPayload).length === 0) return [];
+        try {
+          const res = await sbFetch(`${table}?${filterQuery}`, {
+            method: "PATCH",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify(cleanPayload)
+          });
+          return Array.isArray(res) ? res : (res ? [res] : []);
+        } catch (err) {
+          if (adaptPayloadToSchemaError(cleanPayload, err)) continue;
+          throw err;
+        }
+      }
+      return [];
+    }
+
+    async function sbSaveRow(table, rowObj, matchKey = "id") {
+      const keyVal = rowObj[matchKey];
+      if (keyVal !== undefined && keyVal !== null && keyVal !== "") {
+        const updateFields = { ...rowObj };
+        delete updateFields[matchKey];
+        try {
+          const updated = await sbPatch(table, `${matchKey}=eq.${encodeURIComponent(keyVal)}`, updateFields);
+          if (Array.isArray(updated) && updated.length > 0) {
+            return updated[0];
+          }
+        } catch (patchErr) {}
+      }
+
       const cleanPayload = { ...rowObj };
-      for (let attempt = 0; attempt < 5; attempt++) {
+      for (let attempt = 0; attempt < 25; attempt++) {
         try {
           const res = await sbFetch(table, {
             method: "POST",
@@ -1525,32 +1586,7 @@
           });
           return Array.isArray(res) ? res[0] : res;
         } catch (err) {
-          const match = String(err.body || "").match(/Could not find the '([^']+)' column/);
-          if (match && match[1] && Object.prototype.hasOwnProperty.call(cleanPayload, match[1])) {
-            delete cleanPayload[match[1]];
-            continue;
-          }
-          throw err;
-        }
-      }
-    }
-
-    async function sbPatch(table, filterQuery, updatesObj) {
-      const cleanPayload = { ...updatesObj };
-      for (let attempt = 0; attempt < 5; attempt++) {
-        try {
-          const res = await sbFetch(`${table}?${filterQuery}`, {
-            method: "PATCH",
-            headers: { "Prefer": "return=representation" },
-            body: JSON.stringify(cleanPayload)
-          });
-          return Array.isArray(res) ? res[0] : res;
-        } catch (err) {
-          const match = String(err.body || "").match(/Could not find the '([^']+)' column/);
-          if (match && match[1] && Object.prototype.hasOwnProperty.call(cleanPayload, match[1])) {
-            delete cleanPayload[match[1]];
-            continue;
-          }
+          if (adaptPayloadToSchemaError(cleanPayload, err)) continue;
           throw err;
         }
       }
@@ -1558,22 +1594,38 @@
 
     async function syncAllData(manual = false) {
       loadLocalCache();
-      try {
-        const [rooms, bills, rules, maint] = await Promise.all([
-          sbFetch("rooms?select=*&order=id.asc"),
-          sbFetch("bills?select=*&order=billing_month.desc,created_at.desc"),
-          sbFetch("workflow_rules?select=*&id=eq.1"),
-          sbFetch("maintenance_requests?select=*&order=created_at.desc")
-        ]);
-        if (Array.isArray(rooms)) db.rooms = rooms;
-        if (Array.isArray(bills)) db.bills = bills;
-        if (Array.isArray(rules) && rules.length > 0) {
-          db.workflow_rules = { ...db.workflow_rules, ...rules[0] };
+      let successCount = 0;
+
+      const [roomsRes, billsRes, rulesRes, maintRes] = await Promise.all([
+        sbFetch("rooms?select=*").then(d => { successCount++; return d; }).catch(() => null),
+        sbFetch("bills?select=*").then(d => { successCount++; return d; }).catch(() => null),
+        sbFetch("workflow_rules?select=*").then(d => { successCount++; return d; }).catch(() => null),
+        sbFetch("maintenance_requests?select=*").then(d => { successCount++; return d; }).catch(() => null)
+      ]);
+
+      if (successCount > 0) {
+        if (Array.isArray(roomsRes)) {
+          db.rooms = roomsRes.sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
         }
-        if (Array.isArray(maint)) db.maintenance_requests = maint;
+        if (Array.isArray(billsRes)) {
+          db.bills = billsRes.sort((a, b) => String(b.billing_month || "").localeCompare(String(a.billing_month || "")));
+        }
+        if (Array.isArray(rulesRes) && rulesRes.length > 0) {
+          const existingRow = rulesRes.find(r => String(r.id) === "1") || rulesRes[0];
+          let parsedBanners = existingRow.banner_images;
+          if (typeof parsedBanners === "string") {
+            try { parsedBanners = JSON.parse(parsedBanners); } catch (e) { parsedBanners = []; }
+          }
+          db.workflow_rules = {
+            ...db.workflow_rules,
+            ...existingRow,
+            banner_images: Array.isArray(parsedBanners) ? parsedBanners : db.workflow_rules.banner_images
+          };
+        }
+        if (Array.isArray(maintRes)) {
+          db.maintenance_requests = maintRes.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+        }
         saveLocalCache();
-      } catch (err) {
-        // Fallback smoothly to localStorage cache when offline
       }
       renderPortal();
     }
@@ -2376,8 +2428,8 @@
 
       btn.disabled = true;
       try {
-        await sbUpsert("maintenance_requests", reqObj);
-        db.maintenance_requests.unshift(reqObj);
+        const saved = await sbSaveRow("maintenance_requests", reqObj, "id");
+        db.maintenance_requests.unshift(saved || reqObj);
         saveLocalCache();
         document.getElementById("maintDesc").value = "";
         renderMaintenanceList();
@@ -2473,9 +2525,10 @@
 
       loadLocalCache();
       try {
-        const latestRules = await sbFetch("workflow_rules?select=*&id=eq.1");
+        const latestRules = await sbFetch("workflow_rules?select=*");
         if (Array.isArray(latestRules) && latestRules.length > 0) {
-          db.workflow_rules = { ...db.workflow_rules, ...latestRules[0] };
+          const existingRow = latestRules.find(r => String(r.id) === "1") || latestRules[0];
+          db.workflow_rules = { ...db.workflow_rules, ...existingRow };
           saveLocalCache();
         }
       } catch (syncErr) {}
